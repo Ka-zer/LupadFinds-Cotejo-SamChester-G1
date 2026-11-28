@@ -73,6 +73,8 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
         context["recent_reports"] = reports.select_related("category", "location", "user")[:5]
         claims = Claim.objects.all()
         context["total_claims"] = claims.count()
+        context["pending_review"] = claims.filter(
+            status=Claim.Status.PENDING).count()
         context["open_claims"] = claims.filter(
             status__in=[Claim.Status.PENDING, Claim.Status.VERIFIED]).count()
         return context

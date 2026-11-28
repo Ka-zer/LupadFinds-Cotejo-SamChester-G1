@@ -1,16 +1,20 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.generic import DetailView, ListView, View
 
 from accounts.models import CustomUser
+from dashboard.mixins import RoleRequiredMixin
 from items.models import ItemReport
-from .forms import ClaimAnswerForm
+from .forms import ClaimAnswerForm, ClaimReviewForm
 from .models import Claim, ClaimAnswer
 
 Role = CustomUser.Role
 STAFF_ROLES = {Role.ADMIN, Role.STAFF}
+OPEN_STATUSES = [Claim.Status.PENDING, Claim.Status.VERIFIED]
 
 
 def is_staff_user(user):
@@ -64,10 +68,8 @@ class ClaimDetailView(ClaimQuerysetMixin, DetailView):
         context["answers"] = claim.answers.select_related("question")
         context["can_edit"] = context["is_owner"] and claim.status == Claim.Status.PENDING
         context["can_withdraw"] = context["can_edit"]
-        context["can_verify"] = staff and claim.status == Claim.Status.PENDING
-        context["can_reject"] = staff and claim.status in {
-            Claim.Status.PENDING, Claim.Status.VERIFIED}
-        context["can_complete"] = staff and claim.status == Claim.Status.VERIFIED
+        context["can_review"] = (
+            user.role == Role.ADMIN and claim.status in OPEN_STATUSES)
         context["all_correct"] = claim.all_answers_correct
         return context
 
@@ -238,55 +240,124 @@ class ClaimWithdrawView(LoginRequiredMixin, View):
         return redirect("claim_list")
 
 
-class ClaimDecisionView(LoginRequiredMixin, UserPassesTestMixin, View):
-    """Staff-only verify / reject / complete actions."""
+class AdminOnlyMixin(RoleRequiredMixin):
+    """Only administrators may review claims. Others get a 403 page."""
+    allowed_roles = [Role.ADMIN]
 
-    http_method_names = ["post"]
-    action = None
 
-    def test_func(self):
-        return is_staff_user(self.request.user)
+class ClaimReviewQueueView(AdminOnlyMixin, ListView):
+    """Admin work queue: claims that still need a decision."""
+
+    template_name = "claims/review_queue.html"
+    context_object_name = "claims"
+    paginate_by = 15
+
+    def get_queryset(self):
+        claims = Claim.objects.select_related(
+            "item_report", "item_report__category", "claimant", "reviewed_by")
+        status = self.request.GET.get("status", "open")
+        if status == "open":
+            claims = claims.filter(status__in=OPEN_STATUSES)
+        elif status in Claim.Status.values:
+            claims = claims.filter(status=status)
+        query = self.request.GET.get("q", "").strip()
+        if query:
+            claims = claims.filter(
+                Q(item_report__item_name__icontains=query)
+                | Q(claimant__username__icontains=query)
+                | Q(claimant__first_name__icontains=query)
+                | Q(claimant__last_name__icontains=query))
+        return claims.order_by("created_at")  # oldest first
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        counts = dict(Claim.objects.values_list("status").annotate(n=Count("id")))
+        context["counts"] = {
+            "pending": counts.get(Claim.Status.PENDING, 0),
+            "verified": counts.get(Claim.Status.VERIFIED, 0),
+            "completed": counts.get(Claim.Status.COMPLETED, 0),
+            "rejected": counts.get(Claim.Status.REJECTED, 0),
+        }
+        context["statuses"] = Claim.Status.choices
+        context["current_status"] = self.request.GET.get("status", "open")
+        context["query"] = self.request.GET.get("q", "").strip()
+        return context
+
+
+class ClaimReviewView(AdminOnlyMixin, View):
+    """Compare answers with the right answers, then approve / reject / complete."""
+
+    template_name = "claims/claim_review.html"
+
+    def get_claim(self, lock=False):
+        claims = Claim.objects.select_related(
+            "item_report", "item_report__category", "item_report__location",
+            "item_report__user", "claimant", "reviewed_by")
+        if lock:
+            claims = claims.select_for_update(of=("self",))
+        return get_object_or_404(claims, pk=self.kwargs["pk"])
+
+    def render_page(self, request, claim, form, status=200):
+        answers = list(claim.answers.select_related("question"))
+        return render(request, self.template_name, {
+            "claim": claim,
+            "item": claim.item_report,
+            "answers": answers,
+            "correct_count": sum(1 for a in answers if a.is_correct),
+            "total_count": len(answers),
+            "form": form,
+            "is_final": claim.status not in OPEN_STATUSES,
+            "other_open_claims": claim.item_report.claims.filter(
+                status__in=OPEN_STATUSES).exclude(pk=claim.pk).count(),
+        }, status=status)
+
+    def get(self, request, pk):
+        claim = self.get_claim()
+        return self.render_page(
+            request, claim, ClaimReviewForm(claim=claim, initial={"remarks": ""}))
 
     def post(self, request, pk):
-        claim = get_object_or_404(
-            Claim.objects.select_related("item_report"), pk=pk)
-
-        if self.action == "verify":
-            if claim.status != Claim.Status.PENDING:
-                messages.error(request, "Only pending claims can be verified.")
-            else:
-                claim.status = Claim.Status.VERIFIED
-                claim.save(update_fields=["status"])
-                messages.success(
-                    request, "Claim verified. The claimant can collect the item.")
-
-        elif self.action == "reject":
-            if claim.status not in {Claim.Status.PENDING, Claim.Status.VERIFIED}:
-                messages.error(request, "This claim can no longer be rejected.")
-            else:
-                claim.status = Claim.Status.REJECTED
-                claim.save(update_fields=["status"])
-                messages.info(request, "Claim rejected.")
-
-        elif self.action == "complete":
-            if claim.status != Claim.Status.VERIFIED:
-                messages.error(request, "Only verified claims can be completed.")
-            else:
-                with transaction.atomic():
-                    claim.status = Claim.Status.COMPLETED
-                    claim.save(update_fields=["status"])
-                    item = claim.item_report
-                    item.status = ItemReport.Status.RETURNED
-                    item.save(update_fields=["status"])
-                    item.claims.exclude(pk=claim.pk).filter(
-                        status__in=[Claim.Status.PENDING, Claim.Status.VERIFIED]
-                    ).update(status=Claim.Status.REJECTED)
-                messages.success(
+        with transaction.atomic():
+            claim = self.get_claim(lock=True)   # two admins cannot decide at once
+            if claim.status not in OPEN_STATUSES:
+                messages.error(
                     request,
-                    "Claim completed. The item is now marked as returned and "
-                    "other open claims for it were closed.")
+                    f"This claim was already {claim.get_status_display().lower()}.")
+                return redirect("claim_review", pk=claim.pk)
 
-        else:
-            messages.error(request, "Unknown claim action.")
+            form = ClaimReviewForm(request.POST, claim=claim)
+            if not form.is_valid():
+                return self.render_page(request, claim, form, status=400)
 
-        return redirect("claim_detail", pk=pk)
+            decision = form.cleaned_data["decision"]
+            claim.remarks = form.cleaned_data["remarks"]
+            claim.reviewed_by = request.user
+            claim.reviewed_at = timezone.now()
+
+            if decision == ClaimReviewForm.APPROVE:
+                claim.status = Claim.Status.VERIFIED
+                success = ("Claim approved. The claimant can now collect the item "
+                           "at the lost-and-found office.")
+            elif decision == ClaimReviewForm.REJECT:
+                claim.status = Claim.Status.REJECTED
+                success = "Claim rejected and the claimant can see your remarks."
+            else:  # complete
+                claim.status = Claim.Status.COMPLETED
+                success = ("Claim completed. The item is now marked as returned "
+                           "and the other open claims for it were closed.")
+            claim.save()
+
+            if claim.status == Claim.Status.COMPLETED:
+                item = claim.item_report
+                item.status = ItemReport.Status.RETURNED
+                item.save(update_fields=["status", "updated_at"])
+                item.claims.exclude(pk=claim.pk).filter(
+                    status__in=OPEN_STATUSES
+                ).update(
+                    status=Claim.Status.REJECTED,
+                    remarks="Closed automatically: the item was returned to another claimant.",
+                    reviewed_by=request.user,
+                    reviewed_at=claim.reviewed_at)
+
+        messages.success(request, success)
+        return redirect("claim_review_queue")

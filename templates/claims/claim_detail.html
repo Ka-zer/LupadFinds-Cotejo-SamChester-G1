@@ -3,6 +3,7 @@
 {% block title %}Claim #{{ claim.pk }} | LupadFinds{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">
 <link rel="stylesheet" href="{% static 'css/search.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/review.css' %}">
 
 {% block content %}
 <div class="detail-card">
@@ -48,22 +49,17 @@
     {% endfor %}
   </div>
 
+    {% if claim.remarks and claim.status != "PENDING" %}
+  <h3 class="section-title">Reviewer remarks</h3>
+  <div class="remarks-box {% if claim.status == 'REJECTED' %}rejected{% endif %}">
+    {{ claim.remarks|linebreaksbr }}
+    {% if claim.reviewed_at %}<br><small class="answer-key">Reviewed {{ claim.reviewed_at|date:"M d, Y h:i A" }}</small>{% endif %}
+  </div>
+  {% endif %}
   <div class="detail-actions">
     {% if can_edit %}<a class="btn" href="{% url 'claim_update' claim.pk %}">Edit answers</a>{% endif %}
     {% if can_withdraw %}<a class="btn btn-danger" href="{% url 'claim_withdraw' claim.pk %}">Withdraw</a>{% endif %}
-    {% if can_verify %}
-      <form method="post" action="{% url 'claim_verify' claim.pk %}">
-        {% csrf_token %}<button type="submit" class="btn">Verify</button>
-      </form>
-    {% endif %}
-    {% if can_reject %}
-      <form method="post" action="{% url 'claim_reject' claim.pk %}">
-        {% csrf_token %}<button type="submit" class="btn btn-danger">Reject</button>
-      </form>
-    {% endif %}
-    {% if can_complete %}
-      <form method="post" action="{% url 'claim_complete' claim.pk %}">
-        {% csrf_token %}<button type="submit" class="btn">Mark as collected</button>
+        {% if can_review %}<a class="btn" href="{% url 'claim_review' claim.pk %}">Review claim</a>{% endif %}
       </form>
     {% endif %}
     <a class="btn btn-secondary" href="{% url 'claim_list' %}">Back to claims</a>
