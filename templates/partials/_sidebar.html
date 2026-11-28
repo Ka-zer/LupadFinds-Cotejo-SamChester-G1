@@ -22,11 +22,13 @@
 
     <a href="{% url 'found_list' %}" class="{% if 'found' in url_name %}active{% endif %}">
       {% if user.role == 'ADMIN' %}All found reports{% else %}My found reports{% endif %}</a>
-    <a href="{% url 'claim_list' %}" class="{% if 'claim' in url_name %}active{% endif %}">
+      <a href="{% url 'claim_list' %}" class="{% if 'claim' in url_name and 'claim_review' not in url_name %}active{% endif %}">
       Claims</a>
     <span class="disabled">Notifications <span class="soon">Soon</span></span>
 
     {% if user.role == 'ADMIN' %}
+    <a href="{% url 'claim_review_queue' %}" class="{% if 'claim_review' in url_name %}active{% endif %}">
+        Claim review{% if pending_review_count %} <span class="soon">{{ pending_review_count }}</span>{% endif %}</a>
       <a href="{% url 'admin:accounts_customuser_changelist' %}">Users</a>
       <a href="{% url 'admin:items_category_changelist' %}">Catalog</a>
       <span class="disabled">Summary reports <span class="soon">Soon</span></span>

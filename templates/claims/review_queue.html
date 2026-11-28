@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Claim Review | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">
+<link rel="stylesheet" href="{% static 'css/search.css' %}">
+<link rel="stylesheet" href="{% static 'css/review.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Claim review</h2>
+</div>
+
+<div class="review-stats">
+  <a class="review-stat" href="?status=PENDING"><strong>{{ counts.pending }}</strong><span>Awaiting review</span></a>
+  <a class="review-stat" href="?status=VERIFIED"><strong>{{ counts.verified }}</strong><span>Approved, not collected</span></a>
+  <a class="review-stat" href="?status=COMPLETED"><strong>{{ counts.completed }}</strong><span>Completed</span></a>
+  <a class="review-stat" href="?status=REJECTED"><strong>{{ counts.rejected }}</strong><span>Rejected</span></a>
+</div>
+
+<form method="get" class="review-filter">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search item or claimant">
+  <select name="status">
+    <option value="open" {% if current_status == "open" %}selected{% endif %}>Needs action</option>
+    <option value="all" {% if current_status == "all" %}selected{% endif %}>All claims</option>
+    {% for value, label in statuses %}
+      <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn">Filter</button>
+  <a class="btn btn-secondary" href="{% url 'claim_review_queue' %}">Reset</a>
+</form>
+
+{% if claims %}
+<div class="table-wrap">
+  <table class="report-table">
+    <tr>
+      <th>Item</th>
+      <th>Claimant</th>
+      <th>Submitted</th>
+      <th>Answers</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+    {% for c in claims %}
+    <tr>
+      <td><a href="{% url 'claim_review' c.pk %}">{{ c.item_report.item_name }}</a></td>
+      <td>{{ c.claimant.get_full_name|default:c.claimant.username }}</td>
+      <td>{{ c.created_at|date:"M d, Y" }}</td>
+      <td>{% if c.all_answers_correct %}<span class="answer-flag ok">all match</span>{% else %}<span class="answer-flag bad">needs check</span>{% endif %}</td>
+      <td><span class="badge badge-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
+      <td class="row-actions">
+        <a href="{% url 'claim_review' c.pk %}">{% if c.status == "PENDING" or c.status == "VERIFIED" %}Review{% else %}View{% endif %}</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if is_paginated %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?status={{ current_status }}&q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
+  {% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?status={{ current_status }}&q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Next &raquo;</a>
+  {% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state"><p>No claims match this filter. Nothing is waiting for review.</p></div>
+{% endif %}
+{% endblock %}

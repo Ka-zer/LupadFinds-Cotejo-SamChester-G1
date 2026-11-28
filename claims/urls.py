@@ -8,10 +8,6 @@ urlpatterns = [
     path("<int:pk>/", views.ClaimDetailView.as_view(), name="claim_detail"),
     path("<int:pk>/edit/", views.ClaimUpdateView.as_view(), name="claim_update"),
     path("<int:pk>/withdraw/", views.ClaimWithdrawView.as_view(), name="claim_withdraw"),
-    path("<int:pk>/verify/", views.ClaimDecisionView.as_view(action="verify"),
-         name="claim_verify"),
-    path("<int:pk>/reject/", views.ClaimDecisionView.as_view(action="reject"),
-         name="claim_reject"),
-    path("<int:pk>/complete/", views.ClaimDecisionView.as_view(action="complete"),
-         name="claim_complete"),
+    path("review/", views.ClaimReviewQueueView.as_view(), name="claim_review_queue"),
+    path("<int:pk>/review/", views.ClaimReviewView.as_view(), name="claim_review"),
 ]

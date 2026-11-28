@@ -16,5 +16,5 @@ class ClaimAdmin(admin.ModelAdmin):
     list_filter = ["status", "created_at"]
     search_fields = ["item_report__item_name", "claimant__username",
                      "claimant__email"]
-    readonly_fields = ["created_at"]
+    readonly_fields = ["created_at", "reviewed_by", "reviewed_at"]
     inlines = [ClaimAnswerInline]

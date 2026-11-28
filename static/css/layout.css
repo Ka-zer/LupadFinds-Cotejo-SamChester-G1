@@ -1,63 +1,317 @@
-/* ---------- App shell ---------- */
-.app { display: flex; flex: 1; min-height: 100vh; }
-.app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.app-main .container { max-width: 1000px; }
-.app-main .messages { max-width: 1000px; }
+/* =========================
+   App Shell
+========================= */
+.app {
+    display: flex;
+    flex: 1;
+    min-height: 100vh;
+}
 
-/* ---------- Sidebar (same green as the old navbar) ---------- */
-.sidebar { width: 260px; flex: 0 0 260px; background: var(--dark); color: #dbeee4;
-           display: flex; flex-direction: column; padding: 1.2rem 1rem;
-           position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.app-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
 
-.side-brand { display: flex; align-items: center; gap: 0.7rem; padding: 0.2rem 0.4rem 1.2rem; color: #fff; }
-.side-brand:hover { text-decoration: none; }
-.side-logo { width: 42px; height: 42px; border-radius: 10px; background: var(--accent);
-             color: var(--dark); display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; }
-.side-brand-name { display: block; font-size: 1.4rem; font-weight: 700; line-height: 1.1; }
-.side-brand-name span { color: var(--accent); }
-.side-brand-sub { display: block; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9fd1b8; }
+.app-main .container {
+    max-width: 1000px;
+}
 
-.side-label { font-size: 0.72rem; letter-spacing: 0.12em; color: #7fbf9f; font-weight: 700; margin: 0.6rem 0.6rem 0.5rem; }
+.app-main .messages {
+    max-width: 1000px;
+}
 
-.side-nav { display: flex; flex-direction: column; gap: 0.2rem; }
-.side-nav a, .side-nav .disabled { display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0.8rem;
-                                   border-radius: 10px; color: #dbeee4; font-weight: 500; }
-.side-nav a:hover { background: rgba(255,255,255,.1); text-decoration: none; }
-.side-nav a.active { background: var(--primary); color: #fff; font-weight: 700; }
-.side-nav .disabled { opacity: 0.5; cursor: not-allowed; }
-.soon { margin-left: auto; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; background: rgba(255,255,255,.16); }
 
-.side-card { margin-top: auto; background: rgba(255,255,255,.08); border-radius: 12px; padding: 1rem; }
-.side-card strong { display: block; font-size: 1rem; margin-bottom: 0.7rem; font-weight: 600; }
-.side-card small { color: #9fd1b8; }
+/* =========================
+   Sidebar
+========================= */
+.sidebar {
+    width: 260px;
+    flex: 0 0 260px;
+    background: var(--dark);
+    color: #dbeee4;
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
 
-.side-logout { margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid rgba(255,255,255,.18); }
-.side-logout button { width: 100%; display: flex; align-items: center; gap: 0.8rem; background: none; border: none;
-                      color: #dbeee4; font-size: 1rem; padding: 0.6rem 0.8rem; border-radius: 10px; cursor: pointer; }
-.side-logout button:hover { background: rgba(255,255,255,.1); }
 
-/* ---------- Top bar ---------- */
-.topbar { display: flex; justify-content: space-between; align-items: center; height: 72px;
-          padding: 0 2rem; background: #fff; border-bottom: 1px solid #c5d3ca; }
-.top-left { display: flex; align-items: center; gap: 1rem; }
-.crumb { color: var(--muted); }
-.crumb b { color: var(--text); font-weight: 600; }
+/* =========================
+   Sidebar Brand
+========================= */
+.side-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.2rem 0.4rem 1.2rem;
+    color: #fff;
+}
 
-.user-block { display: flex; align-items: center; gap: 0.7rem; }
-.user-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: #fff;
-               display: grid; place-items: center; font-weight: 700; }
-.user-text { display: flex; flex-direction: column; line-height: 1.2; }
-.user-name { font-weight: 700; color: var(--text); }
-.user-role { color: var(--muted); font-size: 0.85rem; }
+.side-brand:hover {
+    text-decoration: none;
+}
 
-.menu-btn { display: none; background: none; border: 1px solid #c5d3ca; color: var(--text);
-            width: 38px; height: 38px; border-radius: 8px; font-size: 1.2rem; cursor: pointer; }
+.side-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--dark);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 1.3rem;
+}
 
-/* ---------- Small screens ---------- */
+.side-brand-name {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.side-brand-name span {
+    color: var(--accent);
+}
+
+.side-brand-sub {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9fd1b8;
+}
+
+
+/* =========================
+   Sidebar Labels
+========================= */
+.side-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: #7fbf9f;
+    font-weight: 700;
+    margin: 0.6rem 0.6rem 0.5rem;
+}
+
+
+/* =========================
+   Sidebar Navigation
+========================= */
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.side-nav a,
+.side-nav .disabled {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 10px;
+    color: #dbeee4;
+    font-weight: 500;
+}
+
+.side-nav a:hover {
+    background: rgba(255, 255, 255, .1);
+    text-decoration: none;
+}
+
+.side-nav a.active {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+}
+
+.side-nav .disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   Coming Soon Badge
+========================= */
+.soon {
+    margin-left: auto;
+    font-size: 0.65rem;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .16);
+}
+
+
+/* =========================
+   Sidebar Card
+========================= */
+.side-card {
+    margin-top: auto;
+    background: rgba(255, 255, 255, .08);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.side-card strong {
+    display: block;
+    font-size: 1rem;
+    margin-bottom: 0.7rem;
+    font-weight: 600;
+}
+
+.side-card small {
+    color: #9fd1b8;
+}
+
+
+/* =========================
+   Sidebar Logout
+========================= */
+.side-logout {
+    margin-top: 1rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgba(255, 255, 255, .18);
+}
+
+.side-logout button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: none;
+    border: none;
+    color: #dbeee4;
+    font-size: 1rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.side-logout button:hover {
+    background: rgba(255, 255, 255, .1);
+}
+
+
+/* =========================
+   Top Bar
+========================= */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 72px;
+    padding: 0 2rem;
+    background: #fff;
+    border-bottom: 1px solid #c5d3ca;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+
+/* =========================
+   Breadcrumbs
+========================= */
+.crumb {
+    color: var(--muted);
+}
+
+.crumb b {
+    color: var(--text);
+    font-weight: 600;
+}
+
+
+/* =========================
+   User Profile Block
+========================= */
+.user-block {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.user-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+}
+
+.user-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.user-name {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.user-role {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+
+/* =========================
+   Menu Button
+========================= */
+.menu-btn {
+    display: none;
+    background: none;
+    border: 1px solid #c5d3ca;
+    color: var(--text);
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+
+/* =========================
+   Responsive Design
+========================= */
 @media (max-width: 900px) {
-  .sidebar { position: fixed; left: -290px; top: 0; z-index: 30; transition: left .2s; }
-  .sidebar.open { left: 0; box-shadow: 0 0 30px rgba(0,0,0,.35); }
-  .menu-btn { display: inline-block; }
-  .topbar { padding: 0 1rem; }
-  .user-text { display: none; }
+
+    .sidebar {
+        position: fixed;
+        left: -290px;
+        top: 0;
+        z-index: 30;
+        transition: left .2s;
+    }
+
+    .sidebar.open {
+        left: 0;
+        box-shadow: 0 0 30px rgba(0, 0, 0, .35);
+    }
+
+    .menu-btn {
+        display: inline-block;
+    }
+
+    .topbar {
+        padding: 0 1rem;
+    }
+
+    .user-text {
+        display: none;
+    }
 }

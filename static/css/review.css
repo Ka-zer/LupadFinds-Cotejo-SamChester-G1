@@ -1,0 +1,38 @@
+/* Admin claim review (F-07) */
+.review-card { max-width: 900px; }
+.review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; }
+.review-grid .detail-label { flex-basis: 34%; }
+.review-score { margin-left: 0.6rem; color: #6b7c72; font-weight: 600; }
+.compare-wrap { margin: 0 1.5rem 0.5rem; box-shadow: none; }
+.compare-table tr.row-ok td { background: #f3faf5; }
+.compare-table tr.row-bad td { background: #fdf3f3; }
+
+.review-form { padding-bottom: 0.5rem; }
+.review-form .field-block { margin: 0 1.5rem 1rem; }
+.review-form textarea { width: 100%; padding: 0.55rem; margin-top: 0.3rem;
+                        border: 1px solid #c5d3ca; border-radius: 6px;
+                        font-family: inherit; font-size: 1rem; resize: vertical; }
+.decision-option { display: block; padding: 0.6rem 0.8rem; margin-bottom: 0.5rem;
+                   border: 1px solid #c5d3ca; border-radius: 8px; cursor: pointer; }
+.decision-option:hover { background: #f2f6f3; }
+.review-form ul { list-style: none; padding: 0; margin: 0; }
+.field-error { display: block; color: #c0392b; margin-top: 0.25rem; }
+
+.review-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-bottom: 1rem; }
+.review-stat { background: #fff; border: 1px solid #c5d3ca; border-radius: 10px;
+               padding: 0.9rem 1rem; text-decoration: none; color: #3d5246;
+               box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.review-stat strong { display: block; font-size: 1.6rem; color: #0d3d28; }
+.review-filter { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+.review-filter input, .review-filter select { padding: 0.5rem 0.7rem; border: 1px solid #c5d3ca;
+                                              border-radius: 6px; font-size: 0.95rem; }
+.review-filter button.btn { border: none; }
+
+.remarks-box { margin: 0 1.5rem 1.5rem; padding: 0.8rem 1rem; border-radius: 8px;
+               background: #f7faf8; border: 1px solid #c5d3ca; }
+.remarks-box.rejected { background: #fdf3f3; border-color: #f0c4c9; }
+
+@media (max-width: 700px) {
+  .review-grid { grid-template-columns: 1fr; }
+  .review-stats { grid-template-columns: 1fr 1fr; }
+}

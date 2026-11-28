@@ -22,6 +22,13 @@ class Claim(models.Model):
                               default=Status.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Admin review (F-07)
+    remarks = models.TextField(blank=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="reviewed_claims")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         ordering = ["-created_at"]
         constraints = [
