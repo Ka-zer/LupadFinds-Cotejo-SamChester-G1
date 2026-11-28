@@ -16,6 +16,21 @@ A Django web application for reporting and managing **lost items** on campus. St
 - Seeded categories and locations (via data migration)
 - Toggle between local **SQLite** and remote **PostgreSQL / Supabase** using one environment variable
 
+### Report Found Item
+Students and staff report items they found. Each found report stores the item name,
+category, location found, date found and a general description, plus **1 to 5
+verification questions with their right answers** (for example "What sticker is on the back?").
+
+- **Create / Read / Update / Delete** from *My found reports* (admins see all found reports).
+- **Validation:** item name >= 3 characters, description >= 10 characters, date found cannot be
+  in the future, at least one question (>= 5 characters) with a right answer (>= 2 characters).
+- **Privacy:** right answers are visible only to the poster and admins, never in search results.
+- **Claims:** a report that already has claims cannot be deleted, and its questions are locked
+  so existing claim answers stay valid.
+- **Roles:** students and staff create and manage their own found reports; admins cannot create
+  found reports but can view, edit and delete any of them. Dashboards show found-report counts
+  and recent reports.
+
 ### Item Search and Filter
 Any logged-in user (Student, Staff, Admin) can search open lost and found reports by
 keyword (name or description) and filter by type, category, location and date range.
