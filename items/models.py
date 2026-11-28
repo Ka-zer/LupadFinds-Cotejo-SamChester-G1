@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 
 
 class Category(models.Model):
@@ -32,7 +33,6 @@ class ItemReport(models.Model):
         OPEN = "OPEN", "Open"
         RETURNED = "RETURNED", "Returned"
 
-    # Relationships from your ERD
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
                              related_name="item_reports")
     category = models.ForeignKey(Category, on_delete=models.PROTECT,
@@ -63,6 +63,12 @@ class ItemReport(models.Model):
 
     def __str__(self):
         return f"{self.get_report_type_display()}: {self.item_name}"
+
+    def get_absolute_url(self):
+        """The owner-side detail page for this report (lost or found)."""
+        name = "found_detail" if self.report_type == self.ReportType.FOUND else "lost_detail"
+        return reverse(name, args=[self.pk])
+
 
 class VerificationQuestion(models.Model):
     item_report = models.ForeignKey(ItemReport, on_delete=models.CASCADE,
