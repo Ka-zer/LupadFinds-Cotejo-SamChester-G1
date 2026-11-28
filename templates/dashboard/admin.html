@@ -11,20 +11,22 @@
 
 <div class="card-grid">
   <div class="stat-card"><span class="stat-value">{{ total_lost }}</span><span class="stat-label">Lost reports</span></div>
-  <div class="stat-card"><span class="stat-value">{{ open_lost }}</span><span class="stat-label">Still open</span></div>
+  <div class="stat-card"><span class="stat-value">{{ total_found }}</span><span class="stat-label">Found reports</span></div>
+  <div class="stat-card"><span class="stat-value">{{ open_lost }}</span><span class="stat-label">Lost still open</span></div>
   <div class="stat-card"><span class="stat-value">{{ total_users }}</span><span class="stat-label">Total users</span></div>
   <div class="stat-card"><span class="stat-value">{{ student_count }} / {{ staff_count }}</span><span class="stat-label">Students / Staff</span></div>
   <div class="stat-card"><span class="stat-value">{{ open_claims }}</span><span class="stat-label">Open claims ({{ total_claims }} total)</span></div>
 </div>
 
 <div class="panel">
-  <h3>Recent lost reports</h3>
-  {% if recent_lost %}
+  <h3>Recent reports</h3>
+  {% if recent_reports %}
     <table class="data-table">
-      <tr><th>Item</th><th>Category</th><th>Reported by</th><th>Date lost</th><th>Status</th></tr>
-      {% for r in recent_lost %}
+      <tr><th>Type</th><th>Item</th><th>Category</th><th>Posted by</th><th>Date</th><th>Status</th></tr>
+      {% for r in recent_reports %}
         <tr>
-          <td><a href="{% url 'lost_detail' r.pk %}">{{ r.item_name }}</a></td>
+          <td><span class="badge badge-{{ r.report_type|lower }}">{{ r.get_report_type_display }}</span></td>
+          <td><a href="{{ r.get_absolute_url }}">{{ r.item_name }}</a></td>
           <td>{{ r.category.name }}</td>
           <td>{{ r.user.username }}</td>
           <td>{{ r.item_date|date:"M d, Y" }}</td>
@@ -33,9 +35,10 @@
       {% endfor %}
     </table>
   {% else %}
-    <p>No lost reports yet.</p>
+    <p>No reports yet.</p>
   {% endif %}
-  <a class="btn" href="{% url 'lost_list' %}">View all lost reports</a>
+  <a class="btn" href="{% url 'lost_list' %}">All lost reports</a>
+  <a class="btn" href="{% url 'found_list' %}">All found reports</a>
   <a class="btn" href="{% url 'claim_list' %}">Manage claims</a>
   <a class="btn btn-secondary" href="{% url 'admin:index' %}">Manage users and categories</a>
   <a class="btn" href="{% url 'item_search' %}">Search all items</a>

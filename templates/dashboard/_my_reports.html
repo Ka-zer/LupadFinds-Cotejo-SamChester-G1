@@ -1,11 +1,12 @@
 <div class="panel">
-  <h3>My recent lost reports</h3>
+  <h3>My recent reports</h3>
   {% if recent_reports %}
     <table class="data-table">
-      <tr><th>Item</th><th>Category</th><th>Date lost</th><th>Status</th></tr>
+      <tr><th>Type</th><th>Item</th><th>Category</th><th>Date</th><th>Status</th></tr>
       {% for r in recent_reports %}
         <tr>
-          <td><a href="{% url 'lost_detail' r.pk %}">{{ r.item_name }}</a></td>
+          <td><span class="badge badge-{{ r.report_type|lower }}">{{ r.get_report_type_display }}</span></td>
+          <td><a href="{{ r.get_absolute_url }}">{{ r.item_name }}</a></td>
           <td>{{ r.category.name }}</td>
           <td>{{ r.item_date|date:"M d, Y" }}</td>
           <td><span class="badge badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
@@ -16,6 +17,8 @@
     <p>You haven't reported anything yet.</p>
   {% endif %}
   <a class="btn" href="{% url 'lost_create' %}">+ Report lost item</a>
-  <a class="btn btn-secondary" href="{% url 'lost_list' %}">View all my reports</a>
+  <a class="btn" href="{% url 'found_create' %}">+ Report found item</a>
+  <a class="btn btn-secondary" href="{% url 'lost_list' %}">My lost reports</a>
+  <a class="btn btn-secondary" href="{% url 'found_list' %}">My found reports</a>
   <a class="btn btn-secondary" href="{% url 'item_search' %}">Search items</a>
 </div>
