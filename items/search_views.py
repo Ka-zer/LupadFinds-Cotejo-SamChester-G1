@@ -22,7 +22,7 @@ class ItemSearchView(LoginRequiredMixin, ListView):
                    .select_related("category", "location", "user"))
         self.form = ItemSearchForm(self.request.GET)
         if not self.form.is_valid():
-            return reports.none()                       # invalid filters: show errors only
+            return reports.none()
 
         data = self.form.cleaned_data
         if data["q"]:
@@ -46,7 +46,7 @@ class ItemSearchView(LoginRequiredMixin, ListView):
         params = self.request.GET.copy()
         params.pop("page", None)
         context["form"] = self.form
-        context["querystring"] = params.urlencode()      # keeps filters when paging
+        context["querystring"] = params.urlencode()
         context["has_filters"] = any(params.values())
         return context
 
@@ -60,7 +60,6 @@ class ItemDetailView(LoginRequiredMixin, DetailView):
         reports = ItemReport.objects.select_related("category", "location", "user")
         if self.request.user.role == Role.ADMIN:
             return reports
-        # Others see open reports, plus the user's own reports in any status
         return reports.filter(
             models.Q(status=ItemReport.Status.OPEN) | models.Q(user=self.request.user))
 
@@ -70,6 +69,8 @@ class ItemDetailView(LoginRequiredMixin, DetailView):
         user = self.request.user
         is_lost = report.report_type == ItemReport.ReportType.LOST
         context["can_manage_lost"] = is_lost and (
+            report.user_id == user.id or user.role == Role.ADMIN)
+        context["can_manage_found"] = (not is_lost) and (
             report.user_id == user.id or user.role == Role.ADMIN)
         if not is_lost:
             existing = Claim.objects.filter(

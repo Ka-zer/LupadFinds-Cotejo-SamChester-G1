@@ -20,11 +20,8 @@
     <a href="{% url 'lost_list' %}" class="{% if 'lost' in url_name %}active{% endif %}">
       {% if user.role == 'ADMIN' %}All lost reports{% else %}My lost reports{% endif %}</a>
 
-    {% comment %}
-      After the found-item branch is merged, replace the next line with:
-      <a href="{% url 'found_list' %}" class="{% if 'found' in url_name %}active{% endif %}">Found reports</a>
-    {% endcomment %}
-    <span class="disabled">Found reports <span class="soon">Soon</span></span>
+    <a href="{% url 'found_list' %}" class="{% if 'found' in url_name %}active{% endif %}">
+      {% if user.role == 'ADMIN' %}All found reports{% else %}My found reports{% endif %}</a>
     <a href="{% url 'claim_list' %}" class="{% if 'claim' in url_name %}active{% endif %}">
       Claims</a>
     <span class="disabled">Notifications <span class="soon">Soon</span></span>

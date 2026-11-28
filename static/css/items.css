@@ -48,3 +48,11 @@
   .detail-row { flex-direction: column; }
   .detail-label { border-right: none; border-bottom: 1px solid #c5d3ca; }
 }
+
+/* ---- Found item form ---- */
+.hint { color: #6b7c72; font-size: 0.9rem; margin: 0 0 0.8rem; }
+.hint.pad { padding: 0 1.5rem; }
+.form-card .section-title { margin-left: 0; margin-right: 0; }
+.question-box { border: 1px solid #c5d3ca; border-radius: 8px; padding: 0.2rem 1rem 0.6rem;
+                margin-bottom: 0.8rem; background: #f7faf8; }
+.question-box h4 { margin: 0.7rem 0 0; color: #3d5246; }
