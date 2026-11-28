@@ -1,25 +1,149 @@
-.filter-bar { background: #fff; border: 1px solid #c5d3ca; border-radius: 10px;
-              padding: 1.2rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
-.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.8rem 1rem; }
-.filter-field label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; color: #3d5246; }
-.filter-field input, .filter-field select { width: 100%; padding: 0.5rem; border: 1px solid #c5d3ca;
-                                            border-radius: 6px; font-size: 0.95rem; background: #fff; }
-.filter-field .errorlist { color: #c0392b; list-style: none; padding: 0; margin: 0.25rem 0 0; font-size: 0.85rem; }
-.filter-actions { display: flex; gap: 0.6rem; margin-top: 1rem; }
+/* =========================
+   Filter Bar
+========================= */
+.filter-bar {
+    background: #fff;
+    border: 1px solid #c5d3ca;
+    border-radius: 10px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
+}
 
-.result-count { color: #6b7c72; margin: 0.5rem 0; }
 
-.pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 1rem 0; }
-.pagination a { background: #1e6b4a; color: #fff; padding: 0.4rem 0.9rem; border-radius: 6px; }
-.pagination a:hover { background: #17553b; text-decoration: none; }
+/* =========================
+   Filter Grid
+========================= */
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.8rem 1rem;
+}
 
-.badge-lost { background: #f8d7da; color: #8a1f2b; }
-.badge-found { background: #dfeaf5; color: #1d4f7a; }
 
-.badge-pending { background: #fdebc8; color: #8a5a00; }
-.badge-verified { background: #dfeaf5; color: #1d4f7a; }
-.badge-completed { background: #d6eddf; color: #0d3d28; }
-.badge-rejected { background: #f8d7da; color: #8a1f2b; }
+/* =========================
+   Filter Fields
+========================= */
+.filter-field label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+    color: #3d5246;
+}
 
-.info-note { margin: 0 1.5rem 1rem; padding: 0.7rem 1rem; background: #eef5f0;
-             border-left: 4px solid #43b88a; border-radius: 6px; color: #3d5246; }
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #c5d3ca;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background: #fff;
+}
+
+
+/* =========================
+   Filter Error Messages
+========================= */
+.filter-field .errorlist {
+    color: #c0392b;
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+}
+
+
+/* =========================
+   Filter Actions
+========================= */
+.filter-actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+
+/* =========================
+   Result Count
+========================= */
+.result-count {
+    color: #6b7c72;
+    margin: 0.5rem 0;
+}
+
+
+/* =========================
+   Pagination
+========================= */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.pagination a {
+    background: #1e6b4a;
+    color: #fff;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+}
+
+.pagination a:hover {
+    background: #17553b;
+    text-decoration: none;
+}
+
+
+/* =========================
+   Lost & Found Badges
+========================= */
+.badge-lost {
+    background: #f8d7da;
+    color: #8a1f2b;
+}
+
+.badge-found {
+    background: #dfeaf5;
+    color: #1d4f7a;
+}
+
+
+/* =========================
+   Status Badges
+========================= */
+.badge-pending {
+    background: #fdebc8;
+    color: #8a5a00;
+}
+
+.badge-verified {
+    background: #dfeaf5;
+    color: #1d4f7a;
+}
+
+.badge-completed {
+    background: #d6eddf;
+    color: #0d3d28;
+}
+
+.badge-rejected {
+    background: #f8d7da;
+    color: #8a1f2b;
+}
+
+
+/* =========================
+   Information Note
+========================= */
+.info-note {
+    margin: 0 1.5rem 1rem;
+    padding: 0.7rem 1rem;
+    background: #eef5f0;
+    border-left: 4px solid #43b88a;
+    border-radius: 6px;
+    color: #3d5246;
+}
