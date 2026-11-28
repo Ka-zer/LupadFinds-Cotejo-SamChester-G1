@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Review claim #{{ claim.pk }} | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">
+<link rel="stylesheet" href="{% static 'css/search.css' %}">
+<link rel="stylesheet" href="{% static 'css/review.css' %}">{% endblock %}
+
+{% block content %}
+<div class="detail-card review-card">
+  <div class="detail-header">
+    <h2>Review claim: {{ item.item_name }}</h2>
+    <span class="badge badge-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
+  </div>
+
+  <div class="review-grid">
+    <div class="detail-table">
+      <div class="detail-row"><span class="detail-label">Item</span>
+        <span><a href="{% url 'item_detail' item.pk %}">{{ item.item_name }}</a> ({{ item.category.name }})</span></div>
+      <div class="detail-row"><span class="detail-label">Found at</span><span>{{ item.location.name }}, {{ item.item_date|date:"M d, Y" }}</span></div>
+      <div class="detail-row"><span class="detail-label">Reported by</span><span>{{ item.user.get_full_name|default:item.user.username }}</span></div>
+    </div>
+    <div class="detail-table">
+      <div class="detail-row"><span class="detail-label">Claimant</span>
+        <span>{{ claim.claimant.get_full_name|default:claim.claimant.username }}</span></div>
+      <div class="detail-row"><span class="detail-label">Email</span><span>{{ claim.claimant.email }}</span></div>
+      <div class="detail-row"><span class="detail-label">Contact</span><span>{{ claim.claimant.contact_number|default:"Not provided" }}</span></div>
+      <div class="detail-row"><span class="detail-label">Submitted</span><span>{{ claim.created_at|date:"M d, Y h:i A" }}</span></div>
+    </div>
+  </div>
+
+  <h3 class="section-title">Answer comparison
+    <small class="review-score">{{ correct_count }} of {{ total_count }} match</small></h3>
+  <div class="table-wrap compare-wrap">
+    <table class="report-table compare-table">
+      <tr><th>Question</th><th>Claimant's answer</th><th>Right answer</th><th>Result</th></tr>
+      {% for a in answers %}
+      <tr class="{% if a.is_correct %}row-ok{% else %}row-bad{% endif %}">
+        <td>{{ a.question.question_text }}</td>
+        <td>{{ a.answer_text }}</td>
+        <td>{{ a.question.correct_answer }}</td>
+        <td><span class="answer-flag {% if a.is_correct %}ok{% else %}bad{% endif %}">{% if a.is_correct %}match{% else %}no match{% endif %}</span></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <p class="hint pad">Matching ignores capital letters and extra spaces only. Judge near-misses (e.g. spelling) yourself.</p>
+
+  {% if is_final %}
+    <h3 class="section-title">Decision</h3>
+    <div class="detail-table">
+      <div class="detail-row"><span class="detail-label">Outcome</span><span>{{ claim.get_status_display }}</span></div>
+      <div class="detail-row"><span class="detail-label">Reviewed by</span><span>{{ claim.reviewed_by.get_full_name|default:claim.reviewed_by.username|default:"System" }}</span></div>
+      <div class="detail-row"><span class="detail-label">Reviewed on</span><span>{{ claim.reviewed_at|date:"M d, Y h:i A"|default:"-" }}</span></div>
+      <div class="detail-row"><span class="detail-label">Remarks</span><span>{{ claim.remarks|default:"No remarks."|linebreaksbr }}</span></div>
+    </div>
+    <div class="detail-actions">
+      <a class="btn btn-secondary" href="{% url 'claim_review_queue' %}">Back to queue</a>
+    </div>
+  {% else %}
+    <form method="post" class="review-form" novalidate>
+      {% csrf_token %}
+      <h3 class="section-title">Your decision</h3>
+      {% if claim.remarks %}
+        <p class="hint pad">Previous remarks: {{ claim.remarks }}</p>
+      {% endif %}
+      {% if form.non_field_errors %}<div class="message error">{{ form.non_field_errors }}</div>{% endif %}
+
+      <div class="field-block">
+        {% for radio in form.decision %}
+          <label class="decision-option">{{ radio.tag }} {{ radio.choice_label }}</label>
+        {% endfor %}
+        {% for e in form.decision.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+      </div>
+
+      <div class="field-block">
+        <label for="{{ form.remarks.id_for_label }}">Remarks</label>
+        {{ form.remarks }}
+        <small class="hint">{{ form.remarks.help_text }}</small>
+        {% for e in form.remarks.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+      </div>
+
+      {% if other_open_claims %}
+        <p class="info-note">{{ other_open_claims }} other open claim{{ other_open_claims|pluralize }} on this item will be closed automatically if you mark this one completed.</p>
+      {% endif %}
+
+      <div class="detail-actions">
+        <button type="submit" class="btn">Submit decision</button>
+        <a class="btn btn-secondary" href="{% url 'claim_review_queue' %}">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
