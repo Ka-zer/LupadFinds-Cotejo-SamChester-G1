@@ -9,6 +9,9 @@ from .models import Claim
 class ClaimVerificationTests(TestCase):
     @classmethod
     def setUpTestData(cls):
+        cls.admin = CustomUser.objects.create_user(
+            username="admin1", password="TestPass!23", email="admin1@cit.edu",
+            role=CustomUser.Role.ADMIN)
         cls.staff = CustomUser.objects.create_user(
             username="staff", password="TestPass!23", email="staff@cit.edu",
             role=CustomUser.Role.STAFF)
@@ -43,6 +46,13 @@ class ClaimVerificationTests(TestCase):
             {f"question_{self.q1.pk}": colour,
              f"question_{self.q2.pk}": place},
             follow=True)
+
+    def submit_other_claim(self):
+        """A second claimant with wrong answers, so it stays pending."""
+        self.submit_claim(self.other, colour="Green", place="Canteen")
+        return Claim.objects.get(item_report=self.item, claimant=self.other)
+
+    # ---- Claim verification (claimant side) ----
 
     def test_correct_answers_are_auto_verified(self):
         self.submit_claim(self.student)
@@ -89,29 +99,6 @@ class ClaimVerificationTests(TestCase):
         self.assertEqual(Claim.objects.filter(
             item_report=self.item, claimant=self.student).count(), 1)
 
-    def test_student_cannot_decide_claims(self):
-        self.submit_claim(self.student, colour="Green", place="Canteen")
-        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
-        response = self.client.post(reverse("claim_reject", args=[claim.pk]))
-        self.assertEqual(response.status_code, 403)
-        claim.refresh_from_db()
-        self.assertEqual(claim.status, Claim.Status.PENDING)
-
-    def test_staff_verify_and_complete_marks_item_returned(self):
-        self.submit_claim(self.student, colour="Green", place="Canteen")
-        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
-        self.login(self.staff)
-
-        self.client.post(reverse("claim_verify", args=[claim.pk]))
-        claim.refresh_from_db()
-        self.assertEqual(claim.status, Claim.Status.VERIFIED)
-
-        self.client.post(reverse("claim_complete", args=[claim.pk]))
-        claim.refresh_from_db()
-        self.item.refresh_from_db()
-        self.assertEqual(claim.status, Claim.Status.COMPLETED)
-        self.assertEqual(self.item.status, ItemReport.Status.RETURNED)
-
     def test_only_pending_claims_can_be_withdrawn(self):
         self.submit_claim(self.student)  # auto-verified
         claim = Claim.objects.get(item_report=self.item, claimant=self.student)
@@ -127,3 +114,84 @@ class ClaimVerificationTests(TestCase):
         response = self.client.get(reverse("item_detail", args=[self.item.pk]))
         self.assertContains(response, "Claim this item")
         self.assertContains(response, reverse("claim_create", args=[self.item.pk]))
+
+    # ---- Admin claim review (F-07) ----
+
+    def test_student_cannot_review_claims(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        url = reverse("claim_review", args=[claim.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        response = self.client.post(url, {"decision": "approve"})
+        self.assertEqual(response.status_code, 403)
+        claim.refresh_from_db()
+        self.assertEqual(claim.status, Claim.Status.PENDING)
+
+    def test_staff_cannot_review_claims(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.staff)
+        self.assertEqual(self.client.get(reverse("claim_review_queue")).status_code, 403)
+        self.assertEqual(
+            self.client.get(reverse("claim_review", args=[claim.pk])).status_code, 403)
+
+    def test_admin_approve_then_complete_marks_item_returned(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        other = self.submit_other_claim()
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.admin)
+        url = reverse("claim_review", args=[claim.pk])
+
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.post(url, {"decision": "approve", "remarks": "ID checked"})
+        claim.refresh_from_db()
+        self.assertEqual(claim.status, Claim.Status.VERIFIED)
+        self.assertEqual(claim.reviewed_by, self.admin)
+        self.assertIsNotNone(claim.reviewed_at)
+        self.assertEqual(claim.remarks, "ID checked")
+
+        self.client.post(url, {"decision": "complete", "remarks": "Collected"})
+        claim.refresh_from_db()
+        self.item.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual(claim.status, Claim.Status.COMPLETED)
+        self.assertEqual(self.item.status, ItemReport.Status.RETURNED)
+        self.assertEqual(other.status, Claim.Status.REJECTED)
+        self.assertTrue(other.remarks)
+
+    def test_reject_requires_remarks(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.admin)
+        url = reverse("claim_review", args=[claim.pk])
+
+        response = self.client.post(url, {"decision": "reject", "remarks": ""})
+        self.assertEqual(response.status_code, 400)
+        claim.refresh_from_db()
+        self.assertEqual(claim.status, Claim.Status.PENDING)
+
+        self.client.post(url, {"decision": "reject", "remarks": "Answers do not match."})
+        claim.refresh_from_db()
+        self.assertEqual(claim.status, Claim.Status.REJECTED)
+        self.assertEqual(claim.reviewed_by, self.admin)
+
+    def test_decided_claim_cannot_be_decided_again(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.admin)
+        url = reverse("claim_review", args=[claim.pk])
+        self.client.post(url, {"decision": "reject", "remarks": "Not the owner."})
+        self.client.post(url, {"decision": "approve"})
+        claim.refresh_from_db()
+        self.assertEqual(claim.status, Claim.Status.REJECTED)
+
+    def test_review_queue_lists_open_claims_and_claimant_sees_remarks(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.admin)
+        self.assertContains(self.client.get(reverse("claim_review_queue")), "Blue umbrella")
+        self.client.post(reverse("claim_review", args=[claim.pk]),
+                         {"decision": "reject", "remarks": "Colour is wrong."})
+        self.login(self.student)
+        self.assertContains(
+            self.client.get(reverse("claim_detail", args=[claim.pk])), "Colour is wrong.")
