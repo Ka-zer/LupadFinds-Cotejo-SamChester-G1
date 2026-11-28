@@ -16,6 +16,12 @@ A Django web application for reporting and managing **lost items** on campus. St
 - Seeded categories and locations (via data migration)
 - Toggle between local **SQLite** and remote **PostgreSQL / Supabase** using one environment variable
 
+### Item Search and Filter
+Any logged-in user (Student, Staff, Admin) can search open lost and found reports by
+keyword (name or description) and filter by type, category, location and date range.
+Results are paginated and keep the filters between pages. Other users' reports are
+view-only, and verification questions, right answers and contact numbers are never shown.
+
 ---
 
 ## Tech stack
