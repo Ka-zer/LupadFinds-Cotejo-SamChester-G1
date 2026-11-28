@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if claim %}Edit claim{% else %}Claim item{% endif %} | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="form-card form-card-wide">
+  <h2>{% if claim %}Edit your answers{% else %}Claim: {{ item.item_name }}{% endif %}</h2>
+  <p>Answer the verification questions the person who found the item set. If every
+    answer matches, your claim is verified automatically. Otherwise the
+    lost-and-found staff will review it.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn">{% if claim %}Save answers{% else %}Submit claim{% endif %}</button>
+      <a class="btn btn-secondary" href="{% if claim %}{% url 'claim_detail' claim.pk %}{% else %}{% url 'item_detail' item.pk %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

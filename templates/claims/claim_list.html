@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Claims | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">
+<link rel="stylesheet" href="{% static 'css/search.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>{% if is_staff_viewer %}All claims{% else %}My claims{% endif %}</h2>
+</div>
+
+<div class="filter-actions">
+  <a class="btn btn-secondary" href="{% url 'claim_list' %}">All</a>
+  {% for value, label in statuses %}
+    <a class="btn btn-secondary" href="?status={{ value }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if claims %}
+<div class="table-wrap">
+  <table class="report-table">
+    <tr>
+      <th>Item</th>
+      <th>Type</th>
+      {% if is_staff_viewer %}<th>Claimant</th>{% endif %}
+      <th>Submitted</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+    {% for c in claims %}
+    <tr>
+      <td><a href="{% url 'claim_detail' c.pk %}">{{ c.item_report.item_name }}</a></td>
+      <td><span class="badge badge-{{ c.item_report.report_type|lower }}">{{ c.item_report.get_report_type_display }}</span></td>
+      {% if is_staff_viewer %}<td>{{ c.claimant.get_full_name|default:c.claimant.username }}</td>{% endif %}
+      <td>{{ c.created_at|date:"M d, Y" }}</td>
+      <td><span class="badge badge-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
+      <td class="row-actions"><a href="{% url 'claim_detail' c.pk %}">View</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if is_paginated %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?{% if current_status %}status={{ current_status }}&{% endif %}page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
+  {% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?{% if current_status %}status={{ current_status }}&{% endif %}page={{ page_obj.next_page_number }}">Next &raquo;</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+  <p>No claims {% if is_staff_viewer %}have been filed yet{% else %}yet. Browse the found items and answer their verification questions to file one{% endif %}.</p>
+  <a class="btn" href="{% url 'item_search' %}">Browse items</a>
+</div>
+{% endif %}
+{% endblock %}
