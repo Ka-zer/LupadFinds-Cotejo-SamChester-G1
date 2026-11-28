@@ -3,6 +3,7 @@ from django.db import models
 from django.views.generic import DetailView, ListView
 
 from accounts.models import CustomUser
+from claims.models import Claim
 from .models import ItemReport
 from .search_forms import ItemSearchForm
 
@@ -70,4 +71,13 @@ class ItemDetailView(LoginRequiredMixin, DetailView):
         is_lost = report.report_type == ItemReport.ReportType.LOST
         context["can_manage_lost"] = is_lost and (
             report.user_id == user.id or user.role == Role.ADMIN)
+        if not is_lost:
+            existing = Claim.objects.filter(
+                item_report=report, claimant=user).first()
+            context["existing_claim"] = existing
+            context["can_claim"] = (
+                report.status == ItemReport.Status.OPEN
+                and report.user_id != user.id
+                and existing is None
+                and report.verification_questions.exists())
         return context

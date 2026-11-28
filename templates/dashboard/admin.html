@@ -14,6 +14,7 @@
   <div class="stat-card"><span class="stat-value">{{ open_lost }}</span><span class="stat-label">Still open</span></div>
   <div class="stat-card"><span class="stat-value">{{ total_users }}</span><span class="stat-label">Total users</span></div>
   <div class="stat-card"><span class="stat-value">{{ student_count }} / {{ staff_count }}</span><span class="stat-label">Students / Staff</span></div>
+  <div class="stat-card"><span class="stat-value">{{ open_claims }}</span><span class="stat-label">Open claims ({{ total_claims }} total)</span></div>
 </div>
 
 <div class="panel">
@@ -35,6 +36,7 @@
     <p>No lost reports yet.</p>
   {% endif %}
   <a class="btn" href="{% url 'lost_list' %}">View all lost reports</a>
+  <a class="btn" href="{% url 'claim_list' %}">Manage claims</a>
   <a class="btn btn-secondary" href="{% url 'admin:index' %}">Manage users and categories</a>
   <a class="btn" href="{% url 'item_search' %}">Search all items</a>
 </div>

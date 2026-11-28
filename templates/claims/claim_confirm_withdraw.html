@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Withdraw claim | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="detail-card">
+  <div class="confirm-card">
+    <h2>Withdraw this claim?</h2>
+    <p>Your claim for <strong>{{ claim.item_report.item_name }}</strong> will be
+      deleted. You can file a new claim for it later.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="detail-actions">
+        <button type="submit" class="btn btn-danger">Yes, withdraw</button>
+        <a class="btn btn-secondary" href="{% url 'claim_detail' claim.pk %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
