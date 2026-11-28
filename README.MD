@@ -50,6 +50,13 @@ managed by staff through the Django admin inline on the item report.
   Completing a claim marks the item as **Returned** and closes the other open claims.
 - Correct answers are only visible to staff and admins, never to claimants.
 
+### Admin Claim Review
+Administrators open **Claim review** (`/claims/review/`) to see claims waiting for a decision.
+The review page shows the claimant's answers next to the right answers. The admin can
+**approve**, **reject** (remarks required) or mark the claim **completed**. Each decision stores
+the reviewer, the time and the remarks, and the claimant can read the remarks on their claim.
+Completing a claim marks the item **Returned** and closes the other open claims on it.
+Staff can view claims but cannot decide them (403).
 ---
 
 ## Tech stack
