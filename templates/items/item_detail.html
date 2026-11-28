@@ -48,6 +48,10 @@
       <a class="btn" href="{% url 'lost_update' report.pk %}">Edit</a>
       <a class="btn btn-danger" href="{% url 'lost_delete' report.pk %}">Delete</a>
     {% endif %}
+    {% if can_manage_found %}
+      <a class="btn" href="{% url 'found_detail' report.pk %}">View questions</a>
+      <a class="btn" href="{% url 'found_update' report.pk %}">Edit</a>
+    {% endif %}
     <a class="btn btn-secondary" href="{% url 'item_search' %}">Back to search</a>
   </div>
 </div>

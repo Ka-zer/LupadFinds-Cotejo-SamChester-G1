@@ -9,6 +9,7 @@ from .mixins import RoleRequiredMixin
 
 Role = CustomUser.Role
 LOST = ItemReport.ReportType.LOST
+FOUND = ItemReport.ReportType.FOUND
 
 ROLE_HOME = {
     Role.STUDENT: "student_dashboard",
@@ -26,12 +27,13 @@ class DashboardRedirectView(LoginRequiredMixin, RedirectView):
 
 
 class MemberDashboardView(RoleRequiredMixin, TemplateView):
-    """Shared by Student and Staff: shows the user's OWN lost reports."""
+    """Shared by Student and Staff: shows the user's OWN lost and found reports."""
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        mine = ItemReport.objects.filter(user=self.request.user, report_type=LOST)
-        context["my_lost_count"] = mine.count()
+        mine = ItemReport.objects.filter(user=self.request.user)
+        context["my_lost_count"] = mine.filter(report_type=LOST).count()
+        context["my_found_count"] = mine.filter(report_type=FOUND).count()
         context["my_open_count"] = mine.filter(status=ItemReport.Status.OPEN).count()
         context["recent_reports"] = mine.select_related("category", "location")[:5]
         my_claims = Claim.objects.filter(claimant=self.request.user)
@@ -58,13 +60,17 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         users = CustomUser.objects
-        lost = ItemReport.objects.filter(report_type=LOST)
+        reports = ItemReport.objects
+        lost = reports.filter(report_type=LOST)
+        found = reports.filter(report_type=FOUND)
         context["total_users"] = users.count()
         context["student_count"] = users.filter(role=Role.STUDENT).count()
         context["staff_count"] = users.filter(role=Role.STAFF).count()
         context["total_lost"] = lost.count()
         context["open_lost"] = lost.filter(status=ItemReport.Status.OPEN).count()
-        context["recent_lost"] = lost.select_related("category", "location", "user")[:5]
+        context["total_found"] = found.count()
+        context["open_found"] = found.filter(status=ItemReport.Status.OPEN).count()
+        context["recent_reports"] = reports.select_related("category", "location", "user")[:5]
         claims = Claim.objects.all()
         context["total_claims"] = claims.count()
         context["open_claims"] = claims.filter(

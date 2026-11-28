@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if object %}Edit{% else %}Report{% endif %} Found Item | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="form-card form-card-wide">
+  <h2>{% if object %}Edit found report{% else %}Report a found item{% endif %}</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <h3 class="section-title">Verification questions</h3>
+    {% if questions_locked %}
+      <p class="info-note">This item already has claims, so its questions can no longer be changed.</p>
+    {% else %}
+      <p class="hint">Ask things only the real owner would know (unique marks, stickers, contents).
+        The right answers are visible only to you and the admin.</p>
+
+      {{ formset.management_form }}
+      {% if formset.non_form_errors %}
+        <ul class="errorlist">{% for e in formset.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+
+      {% for qform in formset %}
+        <div class="question-box">
+          <h4>Question {{ forloop.counter }}</h4>
+          {{ qform.as_p }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn">{% if object %}Save changes{% else %}Submit report{% endif %}</button>
+      <a class="btn btn-secondary" href="{% url 'found_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

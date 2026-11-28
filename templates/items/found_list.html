@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Found Reports | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>{% if user.role == 'ADMIN' %}All found reports{% else %}My found reports{% endif %}</h2>
+  {% if user.role != 'ADMIN' %}
+    <a class="btn" href="{% url 'found_create' %}">+ Report found item</a>
+  {% endif %}
+</div>
+
+{% if reports %}
+<div class="table-wrap">
+  <table class="report-table">
+    <tr>
+      <th>Item</th><th>Category</th><th>Location found</th>
+      <th>Date found</th><th>Questions</th><th>Claims</th><th>Status</th>
+      {% if user.role == 'ADMIN' %}<th>Posted by</th>{% endif %}
+      <th>Actions</th>
+    </tr>
+    {% for r in reports %}
+    <tr>
+      <td><a href="{% url 'found_detail' r.pk %}">{{ r.item_name }}</a></td>
+      <td>{{ r.category.name }}</td>
+      <td>{{ r.location.name }}</td>
+      <td>{{ r.item_date|date:"M d, Y" }}</td>
+      <td>{{ r.verification_questions.all|length }}</td>
+      <td>{{ r.claim_count }}</td>
+      <td><span class="badge badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+      {% if user.role == 'ADMIN' %}<td>{{ r.user.username }}</td>{% endif %}
+      <td class="row-actions">
+        <a href="{% url 'found_update' r.pk %}">Edit</a>
+        {% if not r.claim_count %}<a class="danger" href="{% url 'found_delete' r.pk %}">Delete</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No found reports yet.</p>
+  {% if user.role != 'ADMIN' %}
+    <a class="btn" href="{% url 'found_create' %}">Report your first found item</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
