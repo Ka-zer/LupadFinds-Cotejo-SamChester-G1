@@ -22,6 +22,19 @@ keyword (name or description) and filter by type, category, location and date ra
 Results are paginated and keep the filters between pages. Other users' reports are
 view-only, and verification questions, right answers and contact numbers are never shown.
 
+### Claim Verification
+Found items carry up to a few verification questions (e.g. "What colour is it?"),
+managed by staff through the Django admin inline on the item report.
+
+- A logged-in user can claim a **found** item they did not report from the item's page.
+- They answer every verification question; answers are compared case-insensitively.
+- All answers correct → the claim is **Verified** automatically. Otherwise it stays
+  **Pending review** so staff can check it manually.
+- Claimants can edit their answers or withdraw a claim while it is still pending.
+- Staff and admins see every claim and can **Verify**, **Reject**, or **Mark as collected**.
+  Completing a claim marks the item as **Returned** and closes the other open claims.
+- Correct answers are only visible to staff and admins, never to claimants.
+
 ---
 
 ## Tech stack
@@ -120,6 +133,7 @@ lupadfinds/          Project settings, URLs, WSGI/ASGI
 accounts/            Signup, login, logout, profile, custom user model
 dashboard/           Role-based dashboards (student / staff / admin)
 items/               Lost-item reports: models, forms, views, URLs, migrations
+claims/              Claim verification: claims, answers, staff decisions
 templates/           HTML templates grouped by app
 static/css/          Stylesheets
 requirements.txt     Python dependencies
@@ -141,6 +155,11 @@ manage.py            Django management entry point
 | `/reports/lost/new/` | Create a lost report |
 | `/reports/lost/<pk>/` | Report detail |
 | `/reports/lost/<pk>/edit/` / `/reports/lost/<pk>/delete/` | Update / delete |
+| `/claims/` | Claims list (own claims; all claims for staff/admins) |
+| `/claims/new/<item_pk>/` | File a claim by answering the item's verification questions |
+| `/claims/<pk>/` | Claim detail |
+| `/claims/<pk>/edit/` / `/claims/<pk>/withdraw/` | Edit / withdraw a pending claim |
+| `/claims/<pk>/verify/` / `reject/` / `complete/` | Staff-only claim decisions (POST) |
 | `/admin/` | Django admin site |
 
 ---

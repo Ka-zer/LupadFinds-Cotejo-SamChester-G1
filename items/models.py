@@ -63,3 +63,16 @@ class ItemReport(models.Model):
 
     def __str__(self):
         return f"{self.get_report_type_display()}: {self.item_name}"
+
+class VerificationQuestion(models.Model):
+    item_report = models.ForeignKey(ItemReport, on_delete=models.CASCADE,
+                                    related_name="verification_questions")
+    question_text = models.CharField(max_length=200)
+    correct_answer = models.CharField(max_length=200)   # never shown to claimants
+    position = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return f"{self.item_report.item_name}: {self.question_text}"

@@ -24,7 +24,23 @@
   </div>
 
   {% if report.report_type == 'FOUND' %}
-    <p class="info-note">Think this is yours? Claiming a found item (answering its identifying questions) will be available soon.</p>
+    {% if existing_claim %}
+      <p class="info-note">You already have a claim on this item.
+        <a href="{% url 'claim_detail' existing_claim.pk %}">View your claim</a>.</p>
+    {% elif can_claim %}
+      <p class="info-note">Think this is yours? Answer the verification questions
+        set by the person who found it.</p>
+      <div class="detail-actions">
+        <a class="btn" href="{% url 'claim_create' report.pk %}">Claim this item</a>
+      </div>
+    {% elif report.status != 'OPEN' %}
+      <p class="info-note">This item has already been returned and can no longer be claimed.</p>
+    {% elif report.user_id == user.id %}
+      <p class="info-note">This is your own report, so you cannot claim it.</p>
+    {% else %}
+      <p class="info-note">This item cannot be claimed because no verification
+        questions have been set up yet.</p>
+    {% endif %}
   {% endif %}
 
   <div class="detail-actions">

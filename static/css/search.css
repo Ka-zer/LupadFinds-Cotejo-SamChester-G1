@@ -16,5 +16,10 @@
 .badge-lost { background: #f8d7da; color: #8a1f2b; }
 .badge-found { background: #dfeaf5; color: #1d4f7a; }
 
+.badge-pending { background: #fdebc8; color: #8a5a00; }
+.badge-verified { background: #dfeaf5; color: #1d4f7a; }
+.badge-completed { background: #d6eddf; color: #0d3d28; }
+.badge-rejected { background: #f8d7da; color: #8a1f2b; }
+
 .info-note { margin: 0 1.5rem 1rem; padding: 0.7rem 1rem; background: #eef5f0;
              border-left: 4px solid #43b88a; border-radius: 6px; color: #3d5246; }

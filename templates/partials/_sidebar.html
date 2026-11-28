@@ -25,7 +25,8 @@
       <a href="{% url 'found_list' %}" class="{% if 'found' in url_name %}active{% endif %}">Found reports</a>
     {% endcomment %}
     <span class="disabled">Found reports <span class="soon">Soon</span></span>
-    <span class="disabled">Claims <span class="soon">Soon</span></span>
+    <a href="{% url 'claim_list' %}" class="{% if 'claim' in url_name %}active{% endif %}">
+      Claims</a>
     <span class="disabled">Notifications <span class="soon">Soon</span></span>
 
     {% if user.role == 'ADMIN' %}

@@ -3,6 +3,7 @@ from django.urls import reverse
 from django.views.generic import RedirectView, TemplateView
 
 from accounts.models import CustomUser
+from claims.models import Claim
 from items.models import ItemReport
 from .mixins import RoleRequiredMixin
 
@@ -33,6 +34,10 @@ class MemberDashboardView(RoleRequiredMixin, TemplateView):
         context["my_lost_count"] = mine.count()
         context["my_open_count"] = mine.filter(status=ItemReport.Status.OPEN).count()
         context["recent_reports"] = mine.select_related("category", "location")[:5]
+        my_claims = Claim.objects.filter(claimant=self.request.user)
+        context["my_claims_count"] = my_claims.count()
+        context["my_open_claims"] = my_claims.filter(
+            status__in=[Claim.Status.PENDING, Claim.Status.VERIFIED]).count()
         return context
 
 
@@ -60,4 +65,8 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
         context["total_lost"] = lost.count()
         context["open_lost"] = lost.filter(status=ItemReport.Status.OPEN).count()
         context["recent_lost"] = lost.select_related("category", "location", "user")[:5]
+        claims = Claim.objects.all()
+        context["total_claims"] = claims.count()
+        context["open_claims"] = claims.filter(
+            status__in=[Claim.Status.PENDING, Claim.Status.VERIFIED]).count()
         return context
