@@ -36,6 +36,8 @@ class ClaimVerificationTests(TestCase):
             item_report=cls.item, position=2,
             question_text="Where was it found?", correct_answer="Library")
 
+    # ---- helpers ----
+
     def login(self, user):
         self.client.force_login(user)
 
@@ -51,6 +53,9 @@ class ClaimVerificationTests(TestCase):
         """A second claimant with wrong answers, so it stays pending."""
         self.submit_claim(self.other, colour="Green", place="Canteen")
         return Claim.objects.get(item_report=self.item, claimant=self.other)
+
+    def statuses_of(self, claim):
+        return list(claim.history.values_list("status", flat=True))
 
     # ---- Claim verification (claimant side) ----
 
@@ -195,3 +200,90 @@ class ClaimVerificationTests(TestCase):
         self.login(self.student)
         self.assertContains(
             self.client.get(reverse("claim_detail", args=[claim.pk])), "Colour is wrong.")
+
+    # ---- Claim status tracking (F-08) ----
+
+    def test_new_claim_starts_a_history(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.assertEqual(self.statuses_of(claim), ["PENDING"])
+
+    def test_auto_verified_claim_logs_both_steps(self):
+        self.submit_claim(self.student)
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.assertEqual(self.statuses_of(claim), ["PENDING", "VERIFIED"])
+
+    def test_review_decisions_are_logged_with_reviewer(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.admin)
+        url = reverse("claim_review", args=[claim.pk])
+        self.client.post(url, {"decision": "approve", "remarks": "ID checked"})
+        self.client.post(url, {"decision": "complete", "remarks": "Collected"})
+        self.assertEqual(
+            self.statuses_of(claim), ["PENDING", "VERIFIED", "COMPLETED"])
+        last = claim.history.last()
+        self.assertEqual(last.changed_by, self.admin)
+        self.assertEqual(last.note, "Collected")
+
+    def test_auto_closed_claims_get_a_history_entry(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        other = self.submit_other_claim()
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.admin)
+        url = reverse("claim_review", args=[claim.pk])
+        self.client.post(url, {"decision": "approve"})
+        self.client.post(url, {"decision": "complete"})
+        self.assertEqual(self.statuses_of(other)[-1], "REJECTED")
+
+    def test_claimant_sees_timeline_and_progress(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        response = self.client.get(reverse("claim_detail", args=[claim.pk]))
+        self.assertContains(response, "Status history")
+        self.assertContains(response, "Under review")
+        self.assertContains(response, claim.next_step_message)
+
+    def test_rejected_claim_shows_remarks_and_failed_step(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.admin)
+        self.client.post(reverse("claim_review", args=[claim.pk]),
+                         {"decision": "reject", "remarks": "Colour is wrong."})
+        self.login(self.student)
+        response = self.client.get(reverse("claim_detail", args=[claim.pk]))
+        self.assertContains(response, "Colour is wrong.")
+        self.assertContains(response, 'class="failed"')
+
+    def test_claim_list_shows_only_own_claims_with_counts(self):
+        self.submit_claim(self.student, colour="Green", place="Canteen")
+        self.submit_other_claim()
+        self.login(self.student)
+        response = self.client.get(reverse("claim_list"))
+        self.assertEqual(len(response.context["claims"]), 1)
+        cards = {c["value"]: c["count"] for c in response.context["status_cards"]}
+        self.assertEqual(cards["PENDING"], 1)
+        self.assertEqual(response.context["total_count"], 1)
+
+    def test_claim_list_status_filter(self):
+        self.submit_claim(self.student)  # verified
+        self.login(self.student)
+        response = self.client.get(reverse("claim_list") + "?status=REJECTED")
+        self.assertEqual(len(response.context["claims"]), 0)
+        response = self.client.get(reverse("claim_list") + "?status=VERIFIED")
+        self.assertEqual(len(response.context["claims"]), 1)
+
+    def test_other_users_claim_detail_is_404(self):
+        self.submit_claim(self.student)
+        claim = Claim.objects.get(item_report=self.item, claimant=self.student)
+        self.login(self.other)
+        self.assertEqual(
+            self.client.get(reverse("claim_detail", args=[claim.pk])).status_code, 404)
+
+    def test_member_dashboard_shows_claim_status_counts(self):
+        self.submit_claim(self.student)
+        self.login(self.student)
+        response = self.client.get(reverse("student_dashboard"))
+        self.assertContains(response, "My claim status")
+        cards = {c["value"]: c["count"] for c in response.context["my_claim_cards"]}
+        self.assertEqual(cards["VERIFIED"], 1)
