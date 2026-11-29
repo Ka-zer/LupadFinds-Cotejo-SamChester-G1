@@ -56,7 +56,15 @@ The review page shows the claimant's answers next to the right answers. The admi
 **approve**, **reject** (remarks required) or mark the claim **completed**. Each decision stores
 the reviewer, the time and the remarks, and the claimant can read the remarks on their claim.
 Completing a claim marks the item **Returned** and closes the other open claims on it.
-Staff can view claims but cannot decide them (403).
+Staff can view claims but cannot decide them (403). 
+
+### Claim Status Tracking
+Claimants follow each claim from **My claims**. A progress bar shows where it is
+(Submitted → Under review → Approved → Collected, or Rejected), a short message says what
+to do next, and a status history lists every change with its date and the reviewer's remarks.
+Status cards count claims by Pending / Verified / Completed / Rejected and filter the list.
+Student and Staff dashboards show the same counts plus the five most recent claims.
+Claimants see only their own claims; admins and staff see all of them.
 ---
 
 ## Tech stack
