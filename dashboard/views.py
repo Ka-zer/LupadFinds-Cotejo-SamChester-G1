@@ -6,6 +6,7 @@ from django.views.generic import RedirectView, TemplateView
 from accounts.models import CustomUser
 from claims.models import Claim
 from items.models import ItemReport
+from notifications.models import Notification
 from .mixins import RoleRequiredMixin
 
 Role = CustomUser.Role
@@ -46,6 +47,8 @@ class MemberDashboardView(RoleRequiredMixin, TemplateView):
             {"value": value, "label": label, "count": counts.get(value, 0)}
             for value, label in Claim.Status.choices]
         context["my_recent_claims"] = my_claims.select_related("item_report")[:5]
+        context["recent_notifications"] = Notification.objects.filter(
+            user=self.request.user)[:5]
         return context
 
 
@@ -83,4 +86,6 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
             status=Claim.Status.PENDING).count()
         context["open_claims"] = claims.filter(
             status__in=[Claim.Status.PENDING, Claim.Status.VERIFIED]).count()
+        context["recent_notifications"] = Notification.objects.filter(
+            user=self.request.user)[:5]
         return context

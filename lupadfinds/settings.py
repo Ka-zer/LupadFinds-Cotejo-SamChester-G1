@@ -59,10 +59,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-     "accounts",
+    "accounts",
     "dashboard",
     "items",
     "claims",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -88,6 +89,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'claims.context_processors.review_counts',
+                'notifications.context_processors.unread_count',
             ],
         },
     },

@@ -1,0 +1,16 @@
+<div class="panel">
+  <h3>Recent notifications{% if unread_notification_count %} <span class="notif-badge">{{ unread_notification_count }} new</span>{% endif %}</h3>
+  {% if recent_notifications %}
+    <ul class="notif-mini">
+      {% for n in recent_notifications %}
+        <li class="{% if not n.is_read %}unread{% endif %}">
+          <a href="{% url 'notification_open' n.pk %}">{{ n.title }}</a>
+          <small>{{ n.created_at|timesince }} ago</small>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No notifications yet.</p>
+  {% endif %}
+  <a class="btn" href="{% url 'notification_list' %}">All notifications</a>
+</div>
