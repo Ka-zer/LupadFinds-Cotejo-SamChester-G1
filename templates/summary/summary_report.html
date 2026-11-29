@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Summary Reports | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/summary.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Summary reports</h2>
+</div>
+<p class="hint">Counts of lost, found and returned items by category, place and date.
+  Dates are the day each item was lost or found.</p>
+
+<form method="get" class="panel sum-filter">
+  <div class="sum-fields">
+    <div>{{ form.date_from.label_tag }}{{ form.date_from }}
+      {% for e in form.date_from.errors %}<small class="field-error">{{ e }}</small>{% endfor %}</div>
+    <div>{{ form.date_to.label_tag }}{{ form.date_to }}
+      {% for e in form.date_to.errors %}<small class="field-error">{{ e }}</small>{% endfor %}</div>
+    <div>{{ form.category.label_tag }}{{ form.category }}</div>
+    <div>{{ form.location.label_tag }}{{ form.location }}</div>
+    <div>{{ form.group.label_tag }}{{ form.group }}</div>
+  </div>
+  <div class="sum-actions">
+    <button type="submit" class="btn">Apply filters</button>
+    <a class="btn btn-secondary" href="{% url 'summary_report' %}">Reset</a>
+  </div>
+</form>
+
+{% if report %}
+<div class="card-grid">
+  <div class="stat-card"><span class="stat-value">{{ report.totals.lost }}</span><span class="stat-label">Lost items</span></div>
+  <div class="stat-card"><span class="stat-value">{{ report.totals.found }}</span><span class="stat-label">Found items</span></div>
+  <div class="stat-card"><span class="stat-value">{{ report.totals.returned }}</span><span class="stat-label">Returned items</span></div>
+  <div class="stat-card"><span class="stat-value">{{ report.totals.total }}</span><span class="stat-label">All reports{% if is_filtered %} (filtered){% endif %}</span></div>
+</div>
+
+{% include "summary/_table.html" with title="By category" rows=report.by_category heading="Category" table="category" %}
+<br>
+{% include "summary/_table.html" with title="By place" rows=report.by_location heading="Place" table="location" %}
+<br>
+{% include "summary/_table.html" with title="By date" rows=report.by_date heading="Date" table="date" date_format=report.date_format %}
+{% else %}
+<div class="empty-state"><p>Fix the filter errors above to see the report.</p></div>
+{% endif %}
+{% endblock %}

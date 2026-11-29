@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "items",
     "claims",
     "notifications",
+    "summary",
 ]
 
 MIDDLEWARE = [
