@@ -1,18 +1,22 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Claims | LupadFinds{% endblock %}
+{% block title %}{% if is_staff_viewer %}Claims{% else %}My claims{% endif %} | LupadFinds{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">
-<link rel="stylesheet" href="{% static 'css/search.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/search.css' %}">
+<link rel="stylesheet" href="{% static 'css/tracking.css' %}">{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <h2>{% if is_staff_viewer %}All claims{% else %}My claims{% endif %}</h2>
+  {% if user.role == "ADMIN" %}<a class="btn" href="{% url 'claim_review_queue' %}">Review queue</a>{% endif %}
 </div>
 
-<div class="filter-actions">
-  <a class="btn btn-secondary" href="{% url 'claim_list' %}">All</a>
-  {% for value, label in statuses %}
-    <a class="btn btn-secondary" href="?status={{ value }}">{{ label }}</a>
+<div class="track-cards">
+  <a class="track-card {% if not current_status %}active{% endif %}" href="{% url 'claim_list' %}">
+    <strong>{{ total_count }}</strong><span>All claims</span></a>
+  {% for card in status_cards %}
+    <a class="track-card s-{{ card.value|lower }} {% if current_status == card.value %}active{% endif %}"
+       href="?status={{ card.value }}"><strong>{{ card.count }}</strong><span>{{ card.label }}</span></a>
   {% endfor %}
 </div>
 
@@ -21,20 +25,20 @@
   <table class="report-table">
     <tr>
       <th>Item</th>
-      <th>Type</th>
       {% if is_staff_viewer %}<th>Claimant</th>{% endif %}
       <th>Submitted</th>
+      <th>Progress</th>
       <th>Status</th>
       <th>Actions</th>
     </tr>
     {% for c in claims %}
     <tr>
       <td><a href="{% url 'claim_detail' c.pk %}">{{ c.item_report.item_name }}</a></td>
-      <td><span class="badge badge-{{ c.item_report.report_type|lower }}">{{ c.item_report.get_report_type_display }}</span></td>
       {% if is_staff_viewer %}<td>{{ c.claimant.get_full_name|default:c.claimant.username }}</td>{% endif %}
       <td>{{ c.created_at|date:"M d, Y" }}</td>
+      <td>{% include "claims/_stepper.html" with steps=c.progress_steps stepper_class="mini" %}</td>
       <td><span class="badge badge-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
-      <td class="row-actions"><a href="{% url 'claim_detail' c.pk %}">View</a></td>
+      <td class="row-actions"><a href="{% url 'claim_detail' c.pk %}">Track</a></td>
     </tr>
     {% endfor %}
   </table>
@@ -54,7 +58,7 @@
 
 {% else %}
 <div class="empty-state">
-  <p>No claims {% if is_staff_viewer %}have been filed yet{% else %}yet. Browse the found items and answer their verification questions to file one{% endif %}.</p>
+  <p>{% if current_status %}No claims with this status.{% elif is_staff_viewer %}No claims have been filed yet.{% else %}You have no claims yet. Browse the found items and answer their verification questions to file one.{% endif %}</p>
   <a class="btn" href="{% url 'item_search' %}">Browse items</a>
 </div>
 {% endif %}

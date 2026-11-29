@@ -1,0 +1,3 @@
+<ol class="stepper {{ stepper_class }}">
+  {% for step in steps %}<li class="{{ step.state }}">{{ step.label }}</li>{% endfor %}
+</ol>

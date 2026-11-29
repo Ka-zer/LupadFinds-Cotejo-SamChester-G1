@@ -1,0 +1,25 @@
+<div class="panel">
+  <h3>My claim status</h3>
+  <div class="card-grid">
+    {% for card in my_claim_cards %}
+      <a class="stat-card" href="{% url 'claim_list' %}?status={{ card.value }}">
+        <span class="stat-value">{{ card.count }}</span><span class="stat-label">{{ card.label }}</span></a>
+    {% endfor %}
+  </div>
+  {% if my_recent_claims %}
+    <table class="data-table">
+      <tr><th>Item</th><th>Submitted</th><th>Status</th><th></th></tr>
+      {% for c in my_recent_claims %}
+        <tr>
+          <td>{{ c.item_report.item_name }}</td>
+          <td>{{ c.created_at|date:"M d, Y" }}</td>
+          <td><span class="badge badge-{{ c.status|lower }}">{{ c.get_status_display }}</span></td>
+          <td><a href="{% url 'claim_detail' c.pk %}">Track</a></td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>You have not filed any claims yet.</p>
+  {% endif %}
+  <a class="btn" href="{% url 'claim_list' %}">Track all my claims</a>
+</div>

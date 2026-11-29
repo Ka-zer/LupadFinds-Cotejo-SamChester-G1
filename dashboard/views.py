@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count
 from django.urls import reverse
 from django.views.generic import RedirectView, TemplateView
 
@@ -40,6 +41,11 @@ class MemberDashboardView(RoleRequiredMixin, TemplateView):
         context["my_claims_count"] = my_claims.count()
         context["my_open_claims"] = my_claims.filter(
             status__in=[Claim.Status.PENDING, Claim.Status.VERIFIED]).count()
+        counts = dict(my_claims.order_by().values_list("status").annotate(n=Count("id")))
+        context["my_claim_cards"] = [
+            {"value": value, "label": label, "count": counts.get(value, 0)}
+            for value, label in Claim.Status.choices]
+        context["my_recent_claims"] = my_claims.select_related("item_report")[:5]
         return context
 
 
