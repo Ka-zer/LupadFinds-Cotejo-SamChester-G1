@@ -9,6 +9,7 @@ from django.views.generic import DetailView, ListView, View
 from accounts.models import CustomUser
 from dashboard.mixins import RoleRequiredMixin
 from items.models import ItemReport
+from notifications.services import notify_claim_decision, notify_claim_submitted
 from .forms import ClaimAnswerForm, ClaimReviewForm
 from .models import Claim, ClaimAnswer
 
@@ -35,6 +36,8 @@ class ClaimQuerysetMixin(LoginRequiredMixin):
 
 
 class ClaimListView(ClaimQuerysetMixin, ListView):
+    """Claim tracking: the claimant's own claims (staff/admin see all)."""
+
     template_name = "claims/claim_list.html"
     context_object_name = "claims"
     paginate_by = 15
@@ -46,14 +49,11 @@ class ClaimListView(ClaimQuerysetMixin, ListView):
             claims = claims.filter(status=status)
         return claims
 
-    def get_unfiltered_queryset(self):
-        """All claims the viewer may see, before the status filter is applied."""
-        return super().get_queryset()
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        counts = dict(self.get_unfiltered_queryset().order_by().values_list(
-            "status").annotate(n=Count("id")))
+        counts = dict(
+            super().get_queryset().order_by().values_list("status")
+            .annotate(n=Count("id")))
         context["status_cards"] = [
             {"value": value, "label": label, "count": counts.get(value, 0)}
             for value, label in Claim.Status.choices]
@@ -76,12 +76,13 @@ class ClaimDetailView(ClaimQuerysetMixin, DetailView):
         context["is_staff_viewer"] = staff
         context["is_owner"] = claim.claimant_id == user.id
         context["answers"] = claim.answers.select_related("question")
-        context["history"] = claim.history.select_related("changed_by")
         context["can_edit"] = context["is_owner"] and claim.status == Claim.Status.PENDING
         context["can_withdraw"] = context["can_edit"]
         context["can_review"] = (
             user.role == Role.ADMIN and claim.status in OPEN_STATUSES)
         context["all_correct"] = claim.all_answers_correct
+        context["history"] = claim.history.select_related("changed_by")
+        context["steps"] = claim.progress_steps
         return context
 
 
@@ -144,14 +145,13 @@ class ClaimCreateView(LoginRequiredMixin, View):
                 ClaimAnswer(claim=claim, question=question, answer_text=answer)
                 for question, answer in form.answers()
             ])
-            claim.record_status(
-                changed_by=request.user, note="Claim submitted.")
-            claim.status = (Claim.Status.VERIFIED if claim.all_answers_correct
-                            else Claim.Status.PENDING)
-            claim.save(update_fields=["status"])
-            if claim.status == Claim.Status.VERIFIED:
+            claim.record_status(request.user, "Claim submitted.")
+            if claim.all_answers_correct:
+                claim.status = Claim.Status.VERIFIED
+                claim.save(update_fields=["status"])
                 claim.record_status(
-                    changed_by=request.user, note="All answers matched.")
+                    None, "All answers matched the right answers automatically.")
+            notify_claim_submitted(claim)
 
         if claim.status == Claim.Status.VERIFIED:
             messages.success(
@@ -215,14 +215,11 @@ class ClaimUpdateView(LoginRequiredMixin, View):
                 ClaimAnswer.objects.update_or_create(
                     claim=claim, question=question,
                     defaults={"answer_text": answer})
-            new_status = (Claim.Status.VERIFIED if claim.all_answers_correct
-                          else Claim.Status.PENDING)
-            status_changed = new_status != claim.status
-            claim.status = new_status
-            claim.save(update_fields=["status"])
-            if status_changed:
+            if claim.all_answers_correct:
+                claim.status = Claim.Status.VERIFIED
+                claim.save(update_fields=["status"])
                 claim.record_status(
-                    changed_by=request.user, note="Answers updated.")
+                    None, "Answers updated and all matched automatically.")
 
         messages.success(request, "Your answers were updated.")
         return redirect("claim_detail", pk=claim.pk)
@@ -351,8 +348,7 @@ class ClaimReviewView(AdminOnlyMixin, View):
                 return self.render_page(request, claim, form, status=400)
 
             decision = form.cleaned_data["decision"]
-            remarks = form.cleaned_data["remarks"]
-            claim.remarks = remarks
+            claim.remarks = form.cleaned_data["remarks"]
             claim.reviewed_by = request.user
             claim.reviewed_at = timezone.now()
 
@@ -369,25 +365,25 @@ class ClaimReviewView(AdminOnlyMixin, View):
                            "and the other open claims for it were closed.")
             claim.save()
             claim.record_status(
-                changed_by=request.user, note=remarks or success)
+                request.user,
+                claim.remarks or f"Marked as {claim.get_status_display().lower()}.")
+            notify_claim_decision(claim, request.user)
 
             if claim.status == Claim.Status.COMPLETED:
                 item = claim.item_report
                 item.status = ItemReport.Status.RETURNED
                 item.save(update_fields=["status", "updated_at"])
-                auto_remarks = ("Closed automatically: the item was returned to "
-                                "another claimant.")
-                other_claims = item.claims.exclude(pk=claim.pk).filter(
+                closing = item.claims.exclude(pk=claim.pk).filter(
                     status__in=OPEN_STATUSES)
-                for other in other_claims:
+                for other in closing:
                     other.status = Claim.Status.REJECTED
-                    other.remarks = auto_remarks
+                    other.remarks = ("Closed automatically: the item was "
+                                     "returned to another claimant.")
                     other.reviewed_by = request.user
                     other.reviewed_at = claim.reviewed_at
-                    other.save(update_fields=[
-                        "status", "remarks", "reviewed_by", "reviewed_at"])
-                    other.record_status(
-                        changed_by=request.user, note=auto_remarks)
+                    other.save()
+                    other.record_status(request.user, other.remarks)
+                    notify_claim_decision(other, request.user)
 
         messages.success(request, success)
         return redirect("claim_review_queue")

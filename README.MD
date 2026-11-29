@@ -65,6 +65,18 @@ to do next, and a status history lists every change with its date and the review
 Status cards count claims by Pending / Verified / Completed / Rejected and filter the list.
 Student and Staff dashboards show the same counts plus the five most recent claims.
 Claimants see only their own claims; admins and staff see all of them.
+
+### Notifications
+Users are notified automatically when something happens to their claims or found items:
+- **Finder:** someone files a claim on their found item, and later when the item is returned.
+- **Admins:** a claim needs manual review.
+- **Claimant:** the claim is approved, rejected (with the admin's reason), completed, or closed
+  because the item went to someone else.
+
+The **Notifications** page (`/notifications/`) lists them with All / Unread tabs. Clicking one
+marks it read and opens what it is about. Users can mark a notification read or unread, delete
+it, mark all as read, or clear read ones. A badge in the sidebar shows the unread count, and
+every role dashboard shows the five most recent. Users only ever see their own notifications.
 ---
 
 ## Tech stack
