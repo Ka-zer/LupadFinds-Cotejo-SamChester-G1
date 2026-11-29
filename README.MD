@@ -77,6 +77,14 @@ The **Notifications** page (`/notifications/`) lists them with All / Unread tabs
 marks it read and opens what it is about. Users can mark a notification read or unread, delete
 it, mark all as read, or clear read ones. A badge in the sidebar shows the unread count, and
 every role dashboard shows the five most recent. Users only ever see their own notifications.
+
+### Summary Reports
+Administrators open **Summary reports** (`/summary/`) to see how many items were lost, found
+and returned, broken down **by category**, **by place** and **by date** (grouped by month or by
+day). Filters cover a date range, one category and one place; an end date before the start
+date is rejected. Each table has a total row and can be downloaded as a CSV file that keeps the
+chosen filters. Dates are the day each item was lost or found. Only admins can open the page;
+students and staff get a 403.
 ---
 
 ## Tech stack

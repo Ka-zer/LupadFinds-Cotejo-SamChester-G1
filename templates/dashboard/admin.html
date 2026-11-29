@@ -14,6 +14,7 @@
   <div class="stat-card"><span class="stat-value">{{ total_lost }}</span><span class="stat-label">Lost reports</span></div>
   <div class="stat-card"><span class="stat-value">{{ total_found }}</span><span class="stat-label">Found reports</span></div>
   <div class="stat-card"><span class="stat-value">{{ open_lost }}</span><span class="stat-label">Lost still open</span></div>
+  <div class="stat-card"><span class="stat-value">{{ total_returned }}</span><span class="stat-label">Items returned</span></div>
   <div class="stat-card"><span class="stat-value">{{ total_users }}</span><span class="stat-label">Total users</span></div>
   <div class="stat-card"><span class="stat-value">{{ student_count }} / {{ staff_count }}</span><span class="stat-label">Students / Staff</span></div>
   <div class="stat-card"><span class="stat-value">{{ pending_review }}</span><span class="stat-label">Claims awaiting review</span></div>
@@ -44,6 +45,7 @@
   <a class="btn" href="{% url 'claim_review_queue' %}">Review claims{% if pending_review %} ({{ pending_review }}){% endif %}</a>
   <a class="btn btn-secondary" href="{% url 'claim_list' %}">All claims</a>
   <a class="btn btn-secondary" href="{% url 'admin:index' %}">Manage users and categories</a>
+  <a class="btn" href="{% url 'summary_report' %}">Summary reports</a>
   <a class="btn" href="{% url 'item_search' %}">Search all items</a>
 </div>
 <br>
