@@ -2,7 +2,8 @@
 {% load static %}
 {% block title %}Staff Dashboard | LupadFinds{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'css/search.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/search.css' %}">
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">{% endblock %}
 
 {% block content %}
 <div class="welcome-banner">
@@ -21,4 +22,6 @@
 {% include "dashboard/_my_reports.html" %}
 <br>
 {% include "dashboard/_my_claims.html" %}
+<br>
+{% include "dashboard/_notifications.html" %}
 {% endblock %}

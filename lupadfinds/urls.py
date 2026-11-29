@@ -24,5 +24,6 @@ urlpatterns = [
     path("reports/", include("items.urls")),
     path("reports/", include("items.search_urls")),
     path("claims/", include("claims.urls")),
+    path("notifications/", include("notifications.urls")),
     path("", include("dashboard.urls")),
 ]

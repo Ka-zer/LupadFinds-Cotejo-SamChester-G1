@@ -1,0 +1,50 @@
+/* Notifications */
+.notif-bulk { display: flex; gap: 0.5rem; }
+.notif-bulk form { margin: 0; }
+.notif-bulk button.btn { border: none; cursor: pointer; }
+.notif-bulk button.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.notif-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.notif-tab { padding: 0.4rem 0.9rem; border: 1px solid #c5d3ca; border-radius: 20px;
+             text-decoration: none; color: #3d5246; background: #fff; font-size: 0.9rem; }
+.notif-tab.active { background: #0d3d28; color: #fff; border-color: #0d3d28; }
+
+.notif-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.notif { display: flex; justify-content: space-between; gap: 1rem; background: #fff;
+         border: 1px solid #c5d3ca; border-left: 4px solid #c5d3ca; border-radius: 10px;
+         padding: 0.9rem 1.1rem; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.notif.unread { border-left-color: #1e6b4a; background: #f3faf5; }
+.notif-title { font-weight: 700; color: #0d3d28; text-decoration: none; margin-left: 0.5rem; }
+.notif.unread .notif-title::after { content: ""; display: inline-block; width: 8px; height: 8px;
+                                    margin-left: 0.4rem; border-radius: 50%; background: #1e6b4a; }
+.notif-msg { margin: 0.35rem 0 0.2rem; color: #3d5246; }
+.notif-time { color: #6b7c72; }
+.notif-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; flex: 0 0 auto; }
+.notif-actions form { margin: 0; }
+.link-btn { background: none; border: none; padding: 0; cursor: pointer; font: inherit;
+            font-size: 0.85rem; font-weight: 600; color: #1d4f7a; }
+.link-btn:hover { text-decoration: underline; }
+.link-btn.danger { color: #c0392b; }
+
+.notif-kind { display: inline-block; padding: 1px 9px; border-radius: 12px; font-size: 0.72rem;
+              font-weight: 700; background: #eef5f0; color: #3d5246; }
+.notif-kind.k-new_claim { background: #dfeaf5; color: #1d4f7a; }
+.notif-kind.k-review_needed { background: #fdebc8; color: #8a5a00; }
+.notif-kind.k-claim_approved, .notif-kind.k-claim_completed, .notif-kind.k-item_returned
+  { background: #d6eddf; color: #0d3d28; }
+.notif-kind.k-claim_rejected { background: #f8d7da; color: #8a1f2b; }
+
+.notif-mini { list-style: none; margin: 0 0 1rem; padding: 0; }
+.notif-mini li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0;
+                 border-bottom: 1px solid #e1e9e3; }
+.notif-mini li.unread a { font-weight: 700; }
+.notif-mini small { color: #6b7c72; white-space: nowrap; }
+
+.notif-badge { display: inline-block; margin-left: 0.4rem; padding: 1px 9px; border-radius: 12px;
+               font-size: 0.72rem; font-weight: 700; background: #1e6b4a; color: #fff;
+               vertical-align: middle; }
+
+@media (max-width: 560px) {
+  .notif { flex-direction: column; }
+  .notif-actions { flex-direction: row; align-items: center; }
+}

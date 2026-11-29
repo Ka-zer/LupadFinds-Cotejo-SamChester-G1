@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Notifications | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Notifications</h2>
+  <div class="notif-bulk">
+    <form method="post" action="{% url 'notification_mark_all_read' %}">
+      {% csrf_token %}<button type="submit" class="btn" {% if not unread_total %}disabled{% endif %}>Mark all as read</button>
+    </form>
+    <form method="post" action="{% url 'notification_clear_read' %}">
+      {% csrf_token %}<button type="submit" class="btn btn-secondary" {% if not read_total %}disabled{% endif %}>Clear read</button>
+    </form>
+  </div>
+</div>
+
+<div class="notif-tabs">
+  <a class="notif-tab {% if current_filter == 'all' %}active{% endif %}" href="{% url 'notification_list' %}">All</a>
+  <a class="notif-tab {% if current_filter == 'unread' %}active{% endif %}" href="?filter=unread">Unread ({{ unread_total }})</a>
+</div>
+
+{% if notifications %}
+<ul class="notif-list">
+  {% for n in notifications %}
+  <li class="notif {% if not n.is_read %}unread{% endif %}">
+    <div class="notif-body">
+      <span class="notif-kind k-{{ n.kind|lower }}">{{ n.get_kind_display }}</span>
+      <a class="notif-title" href="{% url 'notification_open' n.pk %}">{{ n.title }}</a>
+      <p class="notif-msg">{{ n.message }}</p>
+      <small class="notif-time">{{ n.created_at|timesince }} ago &middot; {{ n.created_at|date:"M d, Y h:i A" }}</small>
+    </div>
+    <div class="notif-actions">
+      <form method="post" action="{% url 'notification_toggle' n.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="link-btn">{% if n.is_read %}Mark unread{% else %}Mark read{% endif %}</button>
+      </form>
+      <form method="post" action="{% url 'notification_delete' n.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="link-btn danger">Delete</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if is_paginated %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?{% if current_filter == 'unread' %}filter=unread&{% endif %}page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
+  {% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?{% if current_filter == 'unread' %}filter=unread&{% endif %}page={{ page_obj.next_page_number }}">Next &raquo;</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+  <p>{% if current_filter == 'unread' %}You are all caught up. No unread notifications.{% else %}No notifications yet. You will be told here when someone claims your found item or a claim you filed is decided.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}
