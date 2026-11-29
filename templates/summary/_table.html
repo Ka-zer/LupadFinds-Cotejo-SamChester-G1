@@ -1,0 +1,50 @@
+<div class="panel sum-panel">
+  <div class="sum-panel-head">
+    <h3>{{ title }}</h3>
+    {% url 'summary_export' table as export_url %}
+    <a class="btn btn-secondary" href="{{ export_url }}{% if query_string %}?{{ query_string }}{% endif %}">Download CSV</a>
+  </div>
+
+  {% if rows %}
+    <table class="data-table sum-table">
+      <thead>
+        <tr>
+          <th>{{ heading }}</th>
+          <th class="num">Lost</th>
+          <th class="num">Found</th>
+          <th class="num">Returned</th>
+          <th class="num">Total</th>
+          <th class="bar-col">Share</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{% if table == "date" %}{{ row.label|date:date_format }}{% else %}{{ row.label }}{% endif %}</td>
+            <td class="num">{{ row.lost }}</td>
+            <td class="num">{{ row.found }}</td>
+            <td class="num">{{ row.returned }}</td>
+            <td class="num">{{ row.total }}</td>
+            <td class="bar-col">
+              <span class="sum-bar" role="img" aria-label="{{ row.pct }}% of reports">
+                <span style="width: {{ row.pct }}%;"></span>
+              </span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="sum-total">
+          <td>Total</td>
+          <td class="num">{{ report.totals.lost }}</td>
+          <td class="num">{{ report.totals.found }}</td>
+          <td class="num">{{ report.totals.returned }}</td>
+          <td class="num">{{ report.totals.total }}</td>
+          <td class="bar-col"></td>
+        </tr>
+      </tfoot>
+    </table>
+  {% else %}
+    <p class="empty-state">No reports match these filters.</p>
+  {% endif %}
+</div>

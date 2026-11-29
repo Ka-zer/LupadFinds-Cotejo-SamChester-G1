@@ -1,0 +1,26 @@
+/* Summary reports */
+.sum-filter { margin-bottom: 1.2rem; }
+.sum-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; }
+.sum-fields label { display: block; font-weight: 600; color: #3d5246; margin-bottom: 0.25rem;
+                    font-size: 0.9rem; }
+.sum-fields input, .sum-fields select { width: 100%; padding: 0.5rem 0.6rem; border: 1px solid #c5d3ca;
+                                        border-radius: 6px; font-size: 0.95rem; background: #fff; }
+.sum-actions { margin-top: 1rem; display: flex; gap: 0.6rem; }
+.sum-actions button.btn { border: none; cursor: pointer; }
+.field-error { display: block; color: #c0392b; margin-top: 0.25rem; }
+
+.sum-panel-head { display: flex; justify-content: space-between; align-items: center;
+                  gap: 1rem; margin-bottom: 0.8rem; }
+.sum-panel-head h3 { margin: 0; }
+.sum-panel .btn { margin-right: 0; }
+.sum-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.sum-table th.num { text-align: right; }
+.sum-table .bar-col { width: 22%; min-width: 90px; }
+.sum-bar { display: block; height: 10px; background: #e1e9e3; border-radius: 6px; overflow: hidden; }
+.sum-bar span { display: block; height: 100%; background: #1e6b4a; border-radius: 6px; }
+.sum-table tr.sum-total td { font-weight: 700; background: #eef5f0; border-top: 2px solid #c5d3ca; }
+.sum-table tr.sum-total:hover td { background: #eef5f0; }
+
+@media (max-width: 560px) {
+  .sum-panel-head { flex-direction: column; align-items: flex-start; }
+}

@@ -32,7 +32,8 @@
         Claim review{% if pending_review_count %} <span class="soon">{{ pending_review_count }}</span>{% endif %}</a>
       <a href="{% url 'admin:accounts_customuser_changelist' %}">Users</a>
       <a href="{% url 'admin:items_category_changelist' %}">Catalog</a>
-      <span class="disabled">Summary reports <span class="soon">Soon</span></span>
+      <a href="{% url 'summary_report' %}" class="{% if 'summary' in url_name %}active{% endif %}">
+        Summary reports</a>
     {% endif %}
 
     <a href="{% url 'profile' %}" class="{% if 'profile' in url_name %}active{% endif %}">

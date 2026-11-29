@@ -79,6 +79,8 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
         context["open_lost"] = lost.filter(status=ItemReport.Status.OPEN).count()
         context["total_found"] = found.count()
         context["open_found"] = found.filter(status=ItemReport.Status.OPEN).count()
+        context["total_returned"] = reports.filter(
+            status=ItemReport.Status.RETURNED).count()
         context["recent_reports"] = reports.select_related("category", "location", "user")[:5]
         claims = Claim.objects.all()
         context["total_claims"] = claims.count()
