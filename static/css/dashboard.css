@@ -92,3 +92,7 @@
 .error-panel h2 {
   color: #c0392b;
 }
+
+/* Clickable stat cards (claim status counts) */
+a.stat-card { display: block; text-decoration: none; }
+a.stat-card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
