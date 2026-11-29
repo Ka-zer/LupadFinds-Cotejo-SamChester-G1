@@ -2,8 +2,9 @@
 {% load static %}
 {% block title %}Claim #{{ claim.pk }} | LupadFinds{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">
-<link rel="stylesheet" href="{% static 'css/search.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/search.css' %}">
 <link rel="stylesheet" href="{% static 'css/review.css' %}">
+<link rel="stylesheet" href="{% static 'css/tracking.css' %}">{% endblock %}
 
 {% block content %}
 <div class="detail-card">
@@ -11,6 +12,11 @@
     <h2>{{ claim.item_report.item_name }}</h2>
     <span class="badge badge-{{ claim.status|lower }}">{{ claim.get_status_display }}</span>
   </div>
+
+  <div class="track-panel">
+    {% include "claims/_stepper.html" with steps=claim.progress_steps stepper_class="" %}
+  </div>
+  <p class="next-step {% if claim.status == 'REJECTED' %}rejected{% endif %}">{{ claim.next_step_message }}</p>
 
   <div class="detail-table">
     <div class="detail-row">
@@ -49,19 +55,29 @@
     {% endfor %}
   </div>
 
-    {% if claim.remarks and claim.status != "PENDING" %}
+  {% if claim.remarks and claim.status != "PENDING" %}
   <h3 class="section-title">Reviewer remarks</h3>
   <div class="remarks-box {% if claim.status == 'REJECTED' %}rejected{% endif %}">
     {{ claim.remarks|linebreaksbr }}
     {% if claim.reviewed_at %}<br><small class="answer-key">Reviewed {{ claim.reviewed_at|date:"M d, Y h:i A" }}</small>{% endif %}
   </div>
   {% endif %}
+
+  <h3 class="section-title">Status history</h3>
+  <ul class="timeline">
+    {% for log in history %}
+    <li class="t-{{ log.status|lower }}">
+      <strong>{{ log.get_status_display }}</strong>
+      <small>&middot; {{ log.created_at|date:"M d, Y h:i A" }}{% if is_staff_viewer and log.changed_by %} &middot; by {{ log.changed_by.get_full_name|default:log.changed_by.username }}{% endif %}</small>
+      {% if log.note %}<span class="t-note">{{ log.note }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
   <div class="detail-actions">
     {% if can_edit %}<a class="btn" href="{% url 'claim_update' claim.pk %}">Edit answers</a>{% endif %}
     {% if can_withdraw %}<a class="btn btn-danger" href="{% url 'claim_withdraw' claim.pk %}">Withdraw</a>{% endif %}
-        {% if can_review %}<a class="btn" href="{% url 'claim_review' claim.pk %}">Review claim</a>{% endif %}
-      </form>
-    {% endif %}
+    {% if can_review %}<a class="btn" href="{% url 'claim_review' claim.pk %}">Review claim</a>{% endif %}
     <a class="btn btn-secondary" href="{% url 'claim_list' %}">Back to claims</a>
   </div>
 </div>
