@@ -14,18 +14,18 @@ from .forms import ClaimAnswerForm, ClaimReviewForm
 from .models import Claim, ClaimAnswer
 
 Role = CustomUser.Role
-STAFF_ROLES = {Role.ADMIN, Role.STAFF}
+STAFF_ROLES = {Role.ADMIN}   # only admins may see other users' claims
 OPEN_STATUSES = [Claim.Status.PENDING, Claim.Status.VERIFIED]
 
 
 def is_staff_user(user):
-    """True for admins and lost-and-found staff."""
+    """True only for admins. Staff and students see just their own claims."""
     return user.is_authenticated and (
         user.is_superuser or user.role in STAFF_ROLES)
 
 
 class ClaimQuerysetMixin(LoginRequiredMixin):
-    """Staff/admins see every claim; everyone else sees only their own."""
+    """Admins see every claim; everyone else sees only their own."""
 
     def get_queryset(self):
         claims = Claim.objects.select_related(
@@ -36,7 +36,7 @@ class ClaimQuerysetMixin(LoginRequiredMixin):
 
 
 class ClaimListView(ClaimQuerysetMixin, ListView):
-    """Claim tracking: the claimant's own claims (staff/admin see all)."""
+    """Claim tracking: the claimant's own claims (admins see all)."""
 
     template_name = "claims/claim_list.html"
     context_object_name = "claims"
@@ -137,6 +137,7 @@ class ClaimCreateView(LoginRequiredMixin, View):
         questions = item.verification_questions.all()
         form = ClaimAnswerForm(request.POST, questions=questions)
         if not form.is_valid():
+            messages.error(request, "Please fix the errors below.")
             return render(request, self.template_name, {"form": form, "item": item})
 
         with transaction.atomic():
@@ -171,10 +172,12 @@ class ClaimUpdateView(LoginRequiredMixin, View):
 
     template_name = "claims/claim_form.html"
 
-    def get_claim(self):
+    def get_claim(self, lock=False):
+        claims = Claim.objects.select_related("item_report")
+        if lock:
+            claims = claims.select_for_update(of=("self",))
         return get_object_or_404(
-            Claim.objects.select_related("item_report"),
-            pk=self.kwargs["pk"], claimant=self.request.user)
+            claims, pk=self.kwargs["pk"], claimant=self.request.user)
 
     def _guard(self, request, claim):
         if claim.status != Claim.Status.PENDING:
@@ -198,19 +201,22 @@ class ClaimUpdateView(LoginRequiredMixin, View):
                       {"form": form, "item": claim.item_report, "claim": claim})
 
     def post(self, request, pk):
-        claim = self.get_claim()
-        response = self._guard(request, claim)
-        if response:
-            return response
-
-        form = ClaimAnswerForm(
-            request.POST,
-            questions=claim.item_report.verification_questions.all())
-        if not form.is_valid():
-            return render(request, self.template_name,
-                          {"form": form, "item": claim.item_report, "claim": claim})
-
+        # Lock the claim so an admin decision and an edit can't overlap.
         with transaction.atomic():
+            claim = self.get_claim(lock=True)
+            response = self._guard(request, claim)
+            if response:
+                return response
+
+            form = ClaimAnswerForm(
+                request.POST,
+                questions=claim.item_report.verification_questions.all())
+            if not form.is_valid():
+                messages.error(request, "Please fix the errors below.")
+                return render(request, self.template_name,
+                              {"form": form, "item": claim.item_report,
+                               "claim": claim})
+
             for question, answer in form.answers():
                 ClaimAnswer.objects.update_or_create(
                     claim=claim, question=question,
@@ -230,10 +236,12 @@ class ClaimWithdrawView(LoginRequiredMixin, View):
 
     template_name = "claims/claim_confirm_withdraw.html"
 
-    def get_claim(self):
+    def get_claim(self, lock=False):
+        claims = Claim.objects.select_related("item_report")
+        if lock:
+            claims = claims.select_for_update(of=("self",))
         return get_object_or_404(
-            Claim.objects.select_related("item_report"),
-            pk=self.kwargs["pk"], claimant=self.request.user)
+            claims, pk=self.kwargs["pk"], claimant=self.request.user)
 
     def _guard(self, request, claim):
         if claim.status != Claim.Status.PENDING:
@@ -249,11 +257,12 @@ class ClaimWithdrawView(LoginRequiredMixin, View):
         return render(request, self.template_name, {"claim": claim})
 
     def post(self, request, pk):
-        claim = self.get_claim()
-        response = self._guard(request, claim)
-        if response:
-            return response
-        claim.delete()
+        with transaction.atomic():
+            claim = self.get_claim(lock=True)
+            response = self._guard(request, claim)
+            if response:
+                return response
+            claim.delete()
         messages.info(request, "Your claim has been withdrawn.")
         return redirect("claim_list")
 
