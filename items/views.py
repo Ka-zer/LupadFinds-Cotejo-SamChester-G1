@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
 from django.db.models import Count
 from django.shortcuts import redirect
@@ -14,6 +15,33 @@ from .models import ItemReport
 Role = CustomUser.Role
 LOST = ItemReport.ReportType.LOST
 FOUND = ItemReport.ReportType.FOUND
+
+
+class UserFormKwargsMixin:
+    """Gives the form the current user so it can reject duplicate reports."""
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
+
+class OpenReportOnlyMixin:
+    """A RETURNED report is a closed record: it can be viewed but not edited."""
+
+    def _closed(self):
+        report = self.get_object()
+        if report.status != ItemReport.Status.OPEN:
+            messages.error(
+                self.request, "This report is already closed and can't be edited.")
+            return redirect(report.get_absolute_url())
+        return None
+
+    def get(self, request, *args, **kwargs):
+        return self._closed() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._closed() or super().post(request, *args, **kwargs)
 
 
 class LostReportQuerysetMixin(LoginRequiredMixin):
@@ -36,24 +64,38 @@ class LostReportDetailView(LostReportQuerysetMixin, DetailView):
     context_object_name = "report"
 
 
-class LostReportCreateView(LoginRequiredMixin, CreateView):
+class LostReportCreateView(RoleRequiredMixin, UserFormKwargsMixin,
+                           SuccessMessageMixin, CreateView):
+    """Students and staff report lost items. Admins get a 403 (BR-09)."""
+    allowed_roles = [Role.STUDENT, Role.STAFF]
     model = ItemReport
     form_class = LostReportForm
     template_name = "items/lost_forms.html"
+    success_message = "Lost item reported successfully."
 
     def form_valid(self, form):
         form.instance.user = self.request.user
         form.instance.report_type = LOST
         return super().form_valid(form)
 
+    def form_invalid(self, form):
+        messages.error(self.request, "Please fix the errors below.")
+        return super().form_invalid(form)
+
     def get_success_url(self):
         return reverse("lost_detail", args=[self.object.pk])
 
 
-class LostReportUpdateView(LostReportQuerysetMixin, UpdateView):
+class LostReportUpdateView(LostReportQuerysetMixin, OpenReportOnlyMixin,
+                           UserFormKwargsMixin, SuccessMessageMixin, UpdateView):
     model = ItemReport
     form_class = LostReportForm
     template_name = "items/lost_forms.html"
+    success_message = "Lost report updated successfully."
+
+    def form_invalid(self, form):
+        messages.error(self.request, "Please fix the errors below.")
+        return super().form_invalid(form)
 
     def get_success_url(self):
         return reverse("lost_detail", args=[self.object.pk])
@@ -66,6 +108,10 @@ class LostReportDeleteView(LostReportQuerysetMixin, DeleteView):
 
     def get_success_url(self):
         return reverse("lost_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Lost report deleted.")
+        return super().form_valid(form)
 
 
 # ---------------------------------------------------------------------------
@@ -96,7 +142,7 @@ class FoundReportDetailView(FoundReportQuerysetMixin, DetailView):    # READ (on
     context_object_name = "report"
 
 
-class FoundFormMixin:
+class FoundFormMixin(UserFormKwargsMixin):
     """Saves the report and its verification questions together (BR-11)."""
     model = ItemReport
     form_class = FoundReportForm
@@ -150,7 +196,8 @@ class FoundReportCreateView(RoleRequiredMixin, FoundFormMixin, CreateView):    #
         return super().form_valid(form)
 
 
-class FoundReportUpdateView(FoundReportQuerysetMixin, FoundFormMixin, UpdateView):  # UPDATE
+class FoundReportUpdateView(FoundReportQuerysetMixin, OpenReportOnlyMixin,
+                            FoundFormMixin, UpdateView):  # UPDATE
     success_message = "Found report updated successfully."
 
 
