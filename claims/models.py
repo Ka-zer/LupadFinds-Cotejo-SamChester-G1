@@ -15,7 +15,7 @@ class Claim(models.Model):
         REJECTED = "REJECTED", "Rejected"
 
     item_report = models.ForeignKey(
-        "items.ItemReport", on_delete=models.CASCADE, related_name="claims")
+        "items.ItemReport", on_delete=models.PROTECT, related_name="claims")
     claimant = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="claims")
     status = models.CharField(max_length=10, choices=Status.choices,
@@ -93,7 +93,7 @@ class ClaimAnswer(models.Model):
     claim = models.ForeignKey(Claim, on_delete=models.CASCADE,
                               related_name="answers")
     question = models.ForeignKey("items.VerificationQuestion",
-                                 on_delete=models.CASCADE)
+                                 on_delete=models.PROTECT)
     answer_text = models.CharField(max_length=200)
 
     class Meta:

@@ -218,6 +218,8 @@ manage.py            Django management entry point
 
 ```powershell
 python manage.py test
+python manage.py test items
+python manage.py test items.test_hardening.LostReportHardeningTests
 ```
 
 `python manage.py check` validates settings, URLs, and models without touching the database.

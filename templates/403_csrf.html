@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Session expired | LupadFinds{% endblock %}
+{% block content %}
+<div class="panel error-panel">
+  <h2>403 &middot; Form expired</h2>
+  <p>Your form could not be verified (the page was open too long, or cookies are blocked).
+     Please go back, refresh the page and submit again.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Back to my dashboard</a>
+</div>
+{% endblock %}

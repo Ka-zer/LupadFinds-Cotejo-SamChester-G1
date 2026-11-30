@@ -7,6 +7,9 @@ from .models import ItemReport, VerificationQuestion
 
 
 class LostReportForm(forms.ModelForm):
+    report_type = ItemReport.ReportType.LOST
+    date_error = "The date lost cannot be in the future."
+
     class Meta:
         model = ItemReport
         fields = ("item_name", "category", "location", "item_date", "description")
@@ -22,8 +25,9 @@ class LostReportForm(forms.ModelForm):
                 "placeholder": "Color, brand, size, marks, contents..."}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.user = user
         self.fields["category"].empty_label = "-- Select a category --"
         self.fields["location"].empty_label = "-- Select a location --"
         self.fields["item_date"].widget.attrs["max"] = timezone.localdate().isoformat()
@@ -37,8 +41,27 @@ class LostReportForm(forms.ModelForm):
     def clean_item_date(self):                       # BR-07
         date = self.cleaned_data["item_date"]
         if date > timezone.localdate():
-            raise forms.ValidationError("The date lost cannot be in the future.")
+            raise forms.ValidationError(self.date_error)
         return date
+
+    def clean(self):
+        """Stop double submissions: same user, type, name and date, still open."""
+        cleaned = super().clean()
+        name = cleaned.get("item_name")
+        date = cleaned.get("item_date")
+        # An admin editing someone else's report must check against the owner.
+        owner = self.instance.user if self.instance.pk else self.user
+        if owner is not None and name and date:
+            duplicates = ItemReport.objects.filter(
+                user=owner, report_type=self.report_type,
+                item_name__iexact=name, item_date=date,
+                status=ItemReport.Status.OPEN)
+            if self.instance.pk:
+                duplicates = duplicates.exclude(pk=self.instance.pk)
+            if duplicates.exists():
+                raise forms.ValidationError(
+                    "You already have an open report for this item and date.")
+        return cleaned
 
     def clean_description(self):                     # BR-06
         text = self.cleaned_data["description"].strip()
@@ -54,6 +77,8 @@ class LostReportForm(forms.ModelForm):
 
 class FoundReportForm(LostReportForm):
     """Same fields and rules as the lost form, with found-item wording."""
+    report_type = ItemReport.ReportType.FOUND
+    date_error = "The date found cannot be in the future."
 
     class Meta(LostReportForm.Meta):
         labels = {
@@ -67,12 +92,6 @@ class FoundReportForm(LostReportForm):
         self.fields["description"].help_text = (
             "Describe the item in general terms. Keep secret details (marks, "
             "stickers, contents) for the verification questions below.")
-
-    def clean_item_date(self):                       # BR-07
-        date = self.cleaned_data["item_date"]
-        if date > timezone.localdate():
-            raise forms.ValidationError("The date found cannot be in the future.")
-        return date
 
 
 class VerificationQuestionForm(forms.ModelForm):
