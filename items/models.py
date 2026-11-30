@@ -1,6 +1,15 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import MinLengthValidator
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
+
+
+def validate_not_future(value):
+    """Lost/found dates cannot be in the future (also enforced on the model)."""
+    if value > timezone.localdate():
+        raise ValidationError("The date cannot be in the future.")
 
 
 class Category(models.Model):
@@ -33,7 +42,9 @@ class ItemReport(models.Model):
         OPEN = "OPEN", "Open"
         RETURNED = "RETURNED", "Returned"
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+    # PROTECT: deleting a user must not silently erase reports (and the claim
+    # history attached to them). Reassign or remove the reports first.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
                              related_name="item_reports")
     category = models.ForeignKey(Category, on_delete=models.PROTECT,
                                  related_name="reports")
@@ -42,9 +53,10 @@ class ItemReport(models.Model):
 
     report_type = models.CharField(max_length=5, choices=ReportType.choices,
                                    default=ReportType.LOST)       # BR-05
-    item_name = models.CharField(max_length=100)
-    description = models.TextField()
-    item_date = models.DateField()
+    item_name = models.CharField(max_length=100,
+                                 validators=[MinLengthValidator(3)])
+    description = models.TextField(validators=[MinLengthValidator(10)])
+    item_date = models.DateField(validators=[validate_not_future])
     status = models.CharField(max_length=10, choices=Status.choices,
                               default=Status.OPEN)                # BR-08
     created_at = models.DateTimeField(auto_now_add=True)
@@ -73,8 +85,10 @@ class ItemReport(models.Model):
 class VerificationQuestion(models.Model):
     item_report = models.ForeignKey(ItemReport, on_delete=models.CASCADE,
                                     related_name="verification_questions")
-    question_text = models.CharField(max_length=200)
-    correct_answer = models.CharField(max_length=200)   # never shown to claimants
+    question_text = models.CharField(max_length=200,
+                                     validators=[MinLengthValidator(5)])
+    correct_answer = models.CharField(max_length=200,   # never shown to claimants
+                                      validators=[MinLengthValidator(2)])
     position = models.PositiveSmallIntegerField(default=1)
 
     class Meta:

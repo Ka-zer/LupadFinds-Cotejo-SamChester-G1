@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Bad request | LupadFinds{% endblock %}
+{% block content %}
+<div class="panel error-panel">
+  <h2>400 &middot; Bad request</h2>
+  <p>We couldn't understand that request. Please go back and try again.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Back to my dashboard</a>
+</div>
+{% endblock %}
