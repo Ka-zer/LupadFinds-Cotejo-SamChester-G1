@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Users | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Users</h2>
+  {% if user.is_staff %}
+    <a class="btn btn-secondary" href="{% url 'admin:accounts_customuser_changelist' %}">Open Django admin</a>
+  {% endif %}
+</div>
+
+{% if users %}
+<div class="table-wrap">
+  <table class="report-table">
+    <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.get_role_display }}</td>
+      <td>{% if u.is_active %}Active{% else %}Deactivated{% endif %}</td>
+      <td class="row-actions">
+        <a href="{% url 'manage_user_edit' u.pk %}">Edit</a>
+        {% if u.pk != request.user.pk and not u.is_superuser %}
+          <a class="danger" href="{% url 'manage_user_delete' u.pk %}">Delete</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if is_paginated %}
+<p>
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">&laquo; Previous</a>{% endif %}
+  Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next &raquo;</a>{% endif %}
+</p>
+{% endif %}
+{% else %}
+<div class="empty-state">No users yet.</div>
+{% endif %}
+{% endblock %}

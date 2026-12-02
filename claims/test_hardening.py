@@ -72,3 +72,13 @@ class ClaimAccessHardeningTests(TestCase):
         from django.db.models import ProtectedError
         with self.assertRaises(ProtectedError):
             self.item.delete()
+
+    def test_review_page_works_for_a_decided_claim_with_no_reviewer(self):
+        """A rejected claim whose reviewer is empty (NULL) must not crash."""
+        Claim.objects.filter(pk=self.claim.pk).update(
+            status=Claim.Status.REJECTED, reviewed_by=None)
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("claim_review", args=[self.claim.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Reviewed by")
+        self.assertContains(response, "System")
