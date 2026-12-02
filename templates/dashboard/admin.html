@@ -44,7 +44,8 @@
   <a class="btn" href="{% url 'found_list' %}">All found reports</a>
   <a class="btn" href="{% url 'claim_review_queue' %}">Review claims{% if pending_review %} ({{ pending_review }}){% endif %}</a>
   <a class="btn btn-secondary" href="{% url 'claim_list' %}">All claims</a>
-  <a class="btn btn-secondary" href="{% url 'admin:index' %}">Manage users and categories</a>
+  <a class="btn btn-secondary" href="{% url 'manage_users' %}">Manage users</a>
+  <a class="btn btn-secondary" href="{% url 'manage_catalog' %}">Manage catalog</a>
   <a class="btn" href="{% url 'summary_report' %}">Summary reports</a>
   <a class="btn" href="{% url 'item_search' %}">Search all items</a>
 </div>

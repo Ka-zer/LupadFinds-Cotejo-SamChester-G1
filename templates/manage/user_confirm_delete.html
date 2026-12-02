@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Delete User | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="detail-card confirm-card">
+  <h2>Delete this user?</h2>
+  <p>You are about to delete <strong>{{ object.username }}</strong> ({{ object.email }}).
+     Their claims and notifications will be deleted too. This cannot be undone.
+     A user who still has item reports cannot be deleted; deactivate them instead.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="detail-actions">
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a class="btn btn-secondary" href="{% url 'manage_users' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

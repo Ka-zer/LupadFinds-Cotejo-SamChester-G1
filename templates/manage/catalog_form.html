@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} {{ kind_label }} | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="form-card form-card-wide">
+  <h2>{% if object %}Edit{% else %}Add{% endif %} {{ kind_label|lower }}</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn">{% if object %}Save changes{% else %}Add {{ kind_label|lower }}{% endif %}</button>
+      <a class="btn btn-secondary" href="{% url 'manage_catalog' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
