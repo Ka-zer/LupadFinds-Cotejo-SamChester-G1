@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Edit User | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="form-card form-card-wide">
+  <h2>Edit user: {{ object.username }}</h2>
+  <p>{{ object.email }}</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn">Save changes</button>
+      <a class="btn btn-secondary" href="{% url 'manage_users' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

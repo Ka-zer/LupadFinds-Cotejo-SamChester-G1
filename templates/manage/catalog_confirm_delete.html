@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Delete {{ kind_label }} | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/items.css' %}">{% endblock %}
+
+{% block content %}
+<div class="detail-card confirm-card">
+  <h2>Delete this {{ kind_label|lower }}?</h2>
+  <p>You are about to delete <strong>{{ object.name }}</strong>. This cannot be undone.
+     It cannot be deleted while reports still use it.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="detail-actions">
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a class="btn btn-secondary" href="{% url 'manage_catalog' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
