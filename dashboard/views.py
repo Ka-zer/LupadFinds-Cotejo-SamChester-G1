@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import RedirectView, TemplateView
 
@@ -18,6 +19,16 @@ ROLE_HOME = {
     Role.STAFF: "staff_dashboard",
     Role.ADMIN: "admin_dashboard",
 }
+
+
+class LandingView(TemplateView):
+    """Public landing page. Logged-in users go straight to their dashboard."""
+    template_name = "landing.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("dashboard")
+        return super().dispatch(request, *args, **kwargs)
 
 
 class DashboardRedirectView(LoginRequiredMixin, RedirectView):

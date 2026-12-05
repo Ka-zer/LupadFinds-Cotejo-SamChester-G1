@@ -1,18 +1,35 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Edit Profile | LupadFinds{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=3">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}?v=1">{% endblock %}
+
+{% block hero %}
+<div class="page-hero"><div class="page-hero-inner">
+  <div>
+    <h1>Edit <em>profile</em></h1>
+    <p>Keep your contact details up to date.</p>
+  </div>
+</div></div>
+{% endblock %}
 
 {% block content %}
-<div class="form-card">
-  <h2>Edit profile</h2>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {{ form.as_p }}
-    <div class="form-actions">
-      <button type="submit" class="btn">Save changes</button>
-      <a class="btn btn-secondary" href="{% url 'profile' %}">Cancel</a>
-    </div>
-  </form>
+<div class="two-col">
+  <div class="card24 form-panel">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-buttons">
+        <button type="submit" class="btn">Save changes</button>
+        <a class="btn btn-muted" href="{% url 'profile' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+  <aside class="card24 tips-card">
+    <h2>Good to know</h2>
+    <ul class="tips">
+      <li><span class="tip-no">01</span><span><span class="tip-title">School email</span><span class="tip-desc">Use your school email address.</span></span></li>
+      <li><span class="tip-no">02</span><span><span class="tip-title">Contact number</span><span class="tip-desc">It is optional.</span></span></li>
+    </ul>
+  </aside>
 </div>
 {% endblock %}

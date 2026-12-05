@@ -1,15 +1,25 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Staff Dashboard | LupadFinds{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=3">
 <link rel="stylesheet" href="{% static 'css/search.css' %}">
 <link rel="stylesheet" href="{% static 'css/notifications.css' %}">{% endblock %}
 
+{% block hero %}
+<div class="page-hero"><div class="page-hero-inner">
+  <div>
+    <h1>Welcome, <em>{{ user.first_name|default:user.username }}</em>!</h1>
+    <p>Report items, follow your claims and see what is new.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn" href="{% url 'lost_create' %}">Report lost item</a>
+    <a class="btn btn-outline" href="{% url 'found_create' %}">Report found item</a>
+  </div>
+</div></div>
+{% endblock %}
+
 {% block content %}
-<div class="welcome-banner">
-  <h2>Welcome, {{ user.first_name|default:user.username }}!</h2>
-  <p>Staff Dashboard &middot; {{ user.email }}</p>
-</div>
+{% include "dashboard/_quick_actions.html" %}
 
 <div class="card-grid">
   <div class="stat-card"><span class="stat-value">{{ my_lost_count }}</span><span class="stat-label">My lost reports</span></div>
@@ -20,8 +30,6 @@
 </div>
 
 {% include "dashboard/_my_reports.html" %}
-<br>
 {% include "dashboard/_my_claims.html" %}
-<br>
 {% include "dashboard/_notifications.html" %}
 {% endblock %}

@@ -5,8 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}LupadFinds{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=11">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=13">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v=4">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -30,13 +33,15 @@
     </header>
 {% else %}
   <header class="navbar">
-    <a class="brand" href="{% url 'login' %}">Lupad<span>Finds</span></a>
+    <a class="brand" href="{% url 'landing' %}">Lupad<span>Finds</span></a>
     <nav class="nav-links">
       <a href="{% url 'login' %}">Log in</a>
       <a class="btn-nav" href="{% url 'signup' %}">Sign up</a>
     </nav>
   </header>
 {% endif %}
+
+    {% block hero %}{% endblock %}
 
     {% if messages %}
       <div class="messages">
@@ -46,9 +51,11 @@
       </div>
     {% endif %}
 
+    {% block main %}
     <main class="container">
       {% block content %}{% endblock %}
     </main>
+    {% endblock %}
 
 {% if user.is_authenticated %}
     <footer class="footer">LupadFinds &middot; Campus Lost-and-Found</footer>
