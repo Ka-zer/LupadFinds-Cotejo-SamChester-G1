@@ -1,0 +1,86 @@
+/* Item pages (Figma): lists, forms, details, delete confirmation */
+.btn-muted { background: #5b6b64; color: #fff; }
+.btn-muted:hover { background: #46554e; }
+
+/* ---------- Two-column layout ---------- */
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+.side-stack { display: flex; flex-direction: column; gap: 14px; }
+.card24 { background: #fff; border-radius: 24px; box-shadow: 0 8px 14px rgba(11, 51, 36, 0.08); }
+
+/* ---------- Lists ---------- */
+.tbl-card { overflow-x: auto; background: #fff; border: 1px solid #e3eee8; border-radius: 16px; box-shadow: 0 8px 28px rgba(11, 51, 36, 0.08); }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { background: #e1f5ec; color: var(--ink); font-size: 13px; font-weight: 700; text-align: left; padding: 14px; white-space: nowrap; }
+.tbl td { padding: 13px 14px; font-size: 14px; color: #14261f; border-top: 1px solid #e3eee8; }
+.tbl td a.item-link { font-weight: 700; color: #1e6b4a; }
+.tbl .row-actions a { margin-right: 12px; font-size: 13px; font-weight: 700; color: #1e6b4a; }
+.tbl .row-actions a.danger { color: #c0392b; }
+.empty-state { text-align: center; background: #fff; border: none; border-radius: 20px; box-shadow: 0 8px 14px rgba(11, 51, 36, 0.08); padding: 3rem 1rem; color: #5b6b64; }
+
+/* ---------- Forms ---------- */
+.form-panel { padding: 36px; }
+.form-panel form p { margin: 0 0 18px; }
+.form-panel label { display: block; margin: 0 0 5px; font-size: 14px; font-weight: 600; color: #14261f; }
+.form-panel input, .form-panel select, .form-panel textarea {
+  width: 100%; padding: 11px 14px; margin: 0;
+  border: 1px solid #d3e5dc; border-radius: 12px; background: #fff;
+  font: inherit; font-size: 14px; color: #14261f;
+}
+.form-panel textarea { min-height: 110px; resize: vertical; }
+.form-panel input:focus, .form-panel select:focus, .form-panel textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(67, 185, 138, 0.2);
+}
+.form-panel .helptext { display: block; margin-top: 6px; font-size: 12px; color: #5b6b64; }
+.form-panel .errorlist { margin: 6px 0 0; }
+.form-panel .section-title { margin: 22px 0 4px; font-size: 16px; font-weight: 700; color: var(--ink); }
+.form-panel .hint { margin: 0 0 12px; font-size: 12px; color: #5b6b64; }
+.form-panel .question-box { background: #fff; border: none; border-radius: 16px; box-shadow: 0 4px 14px rgba(11, 51, 36, 0.1); padding: 18px 18px 4px; margin: 0 0 14px; }
+.form-panel .question-box h4 { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.form-buttons { display: flex; gap: 16px; margin-top: 6px; }
+.form-buttons .btn { flex: 1; padding: 12px 22px; font-size: 14px; text-align: center; }
+.info-note, .note-box { margin: 0 0 14px; padding: 10px 14px; background: #e1f5ec; border-radius: 12px; color: #14261f; font-size: 14px; }
+.info-note a, .note-box a { font-weight: 600; }
+
+.tips-card { padding: 28px; }
+.tips-card h2 { margin: 0 0 16px; font-size: 20px; font-weight: 800; color: var(--ink); }
+.tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.tips li { display: flex; gap: 12px; align-items: flex-start; }
+.tip-no { font-size: 22px; font-weight: 800; line-height: 1.1; color: #9fd1b8; }
+.tip-title { display: block; font-size: 14px; font-weight: 700; color: var(--ink); }
+.tip-desc { display: block; font-size: 12px; color: #5b6b64; }
+
+/* ---------- Details ---------- */
+.kv-card { padding: 32px; }
+.kv-table { border: 1px solid #e3eee8; border-radius: 16px; overflow: hidden; }
+.kv-row { display: flex; border-top: 1px solid #e3eee8; }
+.kv-row:first-child { border-top: none; }
+.kv-label { flex: 0 0 170px; padding: 9px 12px; background: #f4f8f6; font-size: 13px; font-weight: 600; color: #3f5a4c; }
+.kv-value { flex: 1; padding: 9px 12px; font-size: 14px; color: #14261f; word-break: break-word; }
+.kv-title { margin: 22px 0 10px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.kv-hint { margin: -4px 0 10px; font-size: 12px; color: #5b6b64; }
+
+.actions-card { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.actions-card h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); }
+.actions-card .btn { display: block; width: 100%; padding: 12px 22px; font-size: 14px; font-weight: 600; text-align: center; }
+
+/* ---------- Delete confirmation ---------- */
+.confirm-wrap { flex: 1; background: var(--bg); display: grid; place-items: center; padding: 64px 20px; }
+.confirm-box { background: #fff; border-radius: 24px; box-shadow: 0 8px 14px rgba(11, 51, 36, 0.08); padding: 36px 56px; text-align: center; width: 100%; max-width: 620px; }
+.warn-tile { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px; background: #fde2e0; color: #c0392b; }
+.warn-tile svg { width: 24px; height: 24px; }
+.confirm-box h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: var(--ink); }
+.confirm-box p { margin: 0 0 18px; font-size: 14px; color: #14261f; }
+.confirm-box form { margin: 0; }
+.confirm-buttons { display: flex; gap: 10px; justify-content: center; }
+.confirm-buttons .btn { padding: 10px 20px; font-size: 14px; border-radius: 10px; }
+
+@media (max-width: 900px) {
+  .two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .form-panel, .kv-card { padding: 20px; }
+  .form-buttons { flex-direction: column; }
+  .kv-row { flex-direction: column; }
+  .kv-label { flex: none; }
+  .confirm-box { padding: 28px 20px; }
+}
