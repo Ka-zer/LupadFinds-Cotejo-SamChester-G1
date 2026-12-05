@@ -10,59 +10,42 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-import os
+import sys
 from pathlib import Path
 
+import environ
 from django.core.exceptions import ImproperlyConfigured
-
-try:
-    from dotenv import load_dotenv
-except ModuleNotFoundError:  # python-dotenv not installed in this interpreter
-    load_dotenv = None
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-ENV_FILE = BASE_DIR / ".env"
-if load_dotenv is not None:
-    load_dotenv(ENV_FILE)
-elif ENV_FILE.exists():
-    # Minimal fallback so the project still runs without python-dotenv.
-    for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-
-
-def env_bool(name, default=False):
-    """Read a True/False flag from the environment (.env)."""
-    value = os.getenv(name)
-    if value is None:
-        return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
-
+# Configuration comes from the environment. Order of precedence:
+#   1. real environment variables (Render dashboard / shell export)
+#   2. the local .env file (never committed)
+#   3. the default= given below
+env = environ.Env(DEBUG=(bool, False))
+environ.Env.read_env(BASE_DIR / ".env")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# DEBUG is controlled only from .env and is OFF when the variable is missing.
-DEBUG = env_bool("DEBUG", default=False)
+# DEBUG is OFF unless it is explicitly turned on.
+DEBUG = env("DEBUG")
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# It must come from .env. Only a throw-away key is allowed, and only in DEBUG.
-SECRET_KEY = os.getenv("SECRET_KEY")
-if not SECRET_KEY:
-    if DEBUG:
-        SECRET_KEY = "django-insecure-dev-only-key-do-not-use-in-production"
-    else:
-        raise ImproperlyConfigured(
-            "SECRET_KEY is missing. Add it to your .env file (see .env.example).")
+SECRET_KEY = env("SECRET_KEY", default="django-insecure-local-dev-only")
+if not DEBUG and SECRET_KEY.startswith("django-insecure"):
+    raise ImproperlyConfigured("Set a real SECRET_KEY when DEBUG is off.")
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]").split(",")
-    if host.strip()
-]
+ALLOWED_HOSTS = [h.strip() for h in env.list(
+    "ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "[::1]"]) if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in env.list(
+    "CSRF_TRUSTED_ORIGINS", default=[]) if o.strip()]
+
+# Render sets RENDER_EXTERNAL_HOSTNAME automatically, so the deployed domain
+# is accepted without editing code.
+RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default=None)
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
 
 
 # Application definition
@@ -84,6 +67,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -117,25 +101,31 @@ WSGI_APPLICATION = 'lupadfinds.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DB_ENGINE = os.getenv("DB_ENGINE", "sqlite")
-
-if DB_ENGINE == "sqlite":
+# Supabase PostgreSQL is used when DATABASE_URL is set (use Supabase's *session
+# pooler* string: Render has no IPv6). With no DATABASE_URL the project falls
+# back to the local SQLite file, so removing that one variable switches back.
+# The older DB_ENGINE=postgresql + DB_* variables still work as a second option.
+if env("DATABASE_URL", default=None):
+    DATABASES = {"default": env.db("DATABASE_URL")}
+    DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=60)
+    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+elif env("DB_ENGINE", default="sqlite") != "sqlite":
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": env("DB_NAME", default="postgres"),
+            "USER": env("DB_USER", default=""),
+            "PASSWORD": env("DB_PASSWORD", default=""),
+            "HOST": env("DB_HOST", default=""),
+            "PORT": env("DB_PORT", default="5432"),
+            "OPTIONS": {"sslmode": env("DB_SSLMODE", default="require")},
         }
     }
 else:
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv("DB_NAME"),
-            "USER": os.getenv("DB_USER"),
-            "PASSWORD": os.getenv("DB_PASSWORD"),
-            "HOST": os.getenv("DB_HOST"),
-            "PORT": os.getenv("DB_PORT", "5432"),
-            "OPTIONS": {"sslmode": os.getenv("DB_SSLMODE", "require")},
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
         }
     }
 
@@ -175,6 +165,17 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"      # where collectstatic writes
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+if "test" in sys.argv:
+    # The manifest storage needs collectstatic first; tests don't run it.
+    STORAGES["staticfiles"] = {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 
 
 # Email
@@ -183,28 +184,22 @@ STATIC_URL = 'static/'
 
 MAILERS = {
     'default': {
-        'BACKEND': os.getenv(
+        'BACKEND': env(
             "EMAIL_BACKEND",
-            'django.core.mail.backends.console.EmailBackend' if DEBUG
+            default='django.core.mail.backends.console.EmailBackend' if DEBUG
             else 'django.core.mail.backends.smtp.EmailBackend'),
     },
 }
-STATICFILES_DIRS = [BASE_DIR / "static"]
 AUTH_USER_MODEL = "accounts.CustomUser"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 ALLOWED_EMAIL_DOMAINS = [
-    d.strip() for d in os.getenv("ALLOWED_EMAIL_DOMAINS", "cit.edu").split(",") if d.strip()
+    d.strip() for d in env.list("ALLOWED_EMAIL_DOMAINS", default=["cit.edu"]) if d.strip()
 ]
 
 # ---------------------------------------------------------------------------
 # Security hardening
 # ---------------------------------------------------------------------------
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
-    if origin.strip()
-]
 CSRF_FAILURE_VIEW = "lupadfinds.views.csrf_failure"   # friendly page, no debug output
 
 SESSION_COOKIE_HTTPONLY = True
@@ -213,13 +208,16 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
-# Set HTTPS_ONLY=True in .env on a real HTTPS deployment. It is kept separate
-# from DEBUG so DEBUG=False can still be tried on http://localhost.
-HTTPS_ONLY = env_bool("HTTPS_ONLY", default=False)
+# HTTPS settings apply whenever DEBUG is off (Render terminates HTTPS and
+# forwards plain HTTP, so the proxy header tells Django the request was secure).
+# Set HTTPS_ONLY=False to try DEBUG=False on http://localhost.
+HTTPS_ONLY = env.bool("HTTPS_ONLY", default=not DEBUG)
 if HTTPS_ONLY:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    # Leave HSTS off on *.onrender.com; turn it on once you own a domain.
+    SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)
+    if SECURE_HSTS_SECONDS:
+        SECURE_HSTS_INCLUDE_SUBDOMAINS = True
