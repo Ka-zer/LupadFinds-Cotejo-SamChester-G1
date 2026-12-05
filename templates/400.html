@@ -1,9 +1,17 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Bad request | LupadFinds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
 {% block content %}
 <div class="panel error-panel">
-  <h2>400 &middot; Bad request</h2>
+  <p class="error-code">400</p>
+  <h2>Bad request</h2>
   <p>We couldn't understand that request. Please go back and try again.</p>
-  <a class="btn" href="{% url 'dashboard' %}">Back to my dashboard</a>
+  {% if user.is_authenticated %}
+    <a class="btn" href="{% url 'dashboard' %}">Back to my dashboard</a>
+  {% else %}
+    <a class="btn" href="{% url 'login' %}">Go to log in</a>
+  {% endif %}
 </div>
 {% endblock %}

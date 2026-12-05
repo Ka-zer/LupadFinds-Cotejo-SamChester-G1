@@ -220,6 +220,19 @@ manage.py            Django management entry point
 python manage.py test
 python manage.py test items
 python manage.py test items.test_hardening.LostReportHardeningTests
+
+## Test Accounts
+
+One working account per role on the deployed site. These are test passwords only.
+
+| Role | Username | Password |
+|------|----------|----------|
+| Admin | Kaizo | 12345678 |
+| Student | Student | jordan12345 |
+| Staff | PenSport | metro123 |
+
+Log in at the deployment link. The Student and Staff accounts can report and claim items.
+The Admin account can review claims and open the Summary, Catalog and Users pages.
 ```
 
 `python manage.py check` validates settings, URLs, and models without touching the database.

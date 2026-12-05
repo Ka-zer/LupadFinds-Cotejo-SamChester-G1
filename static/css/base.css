@@ -1,196 +1,90 @@
-
+/* LupadFinds design system (new UI) */
 :root {
-    --dark: #0d3d28;
+    --dark: #0d3b28;
+    --ink: #0b3324;
     --primary: #1e6b4a;
-    --accent: #43b88a;
+    --primary-hover: #17553b;
+    --accent: #43b98a;
     --light: #d6eddf;
-    --bg: #f2f6f3;
+    --bg: #f1f6f3;
+    --surface: #ffffff;
     --text: #1f2d25;
     --muted: #6b7c72;
+    --border: #dbe6df;
+    --danger: #c0392b;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 18px rgba(13, 61, 40, 0.07);
+    --shadow-lg: 0 12px 32px rgba(13, 61, 40, 0.14);
 }
 
-/* ---------- Global Styles ---------- */
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
+    line-height: 1.5;
 }
 
-a {
-    color: var(--primary);
-    text-decoration: none;
-}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { color: var(--ink); letter-spacing: -0.01em; }
 
-a:hover {
-    text-decoration: underline;
-}
-
-/* ---------- Navbar ---------- */
+/* ---------- Public navbar ---------- */
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: var(--dark);
-    padding: 0 2rem;
-    height: 64px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    padding: 14px 32px;
 }
-
-/* Brand */
-.brand {
-    color: #fff;
-    font-size: 1.4rem;
-    font-weight: 700;
-}
-
-.brand span {
-    color: var(--accent);
-}
-
-.brand:hover {
-    text-decoration: none;
-}
-
-/* Navigation Links */
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: 1.2rem;
-}
-
-.nav-links > a {
-    color: #cfe8da;
-    font-weight: 500;
-}
-
-.nav-links > a:hover {
-    color: #fff;
-    text-decoration: none;
-}
-
-/* User Profile */
-.user-chip {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    padding: 0.3rem 0.8rem 0.3rem 0.35rem;
-    border-radius: 999px;
-    font-size: 0.9rem;
-}
-
-.avatar {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--dark);
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.role-badge {
-    background: var(--accent);
-    color: var(--dark);
-    padding: 1px 8px;
-    border-radius: 10px;
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-
-/* Navbar Buttons */
-.inline-form {
-    display: inline;
-    margin: 0;
-}
-
-.btn-logout {
-    background: transparent;
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    padding: 0.4rem 1rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: background 0.2s;
-}
-
-.btn-logout:hover {
-    background: #c0392b;
-    border-color: #c0392b;
-}
-
+.brand { color: #fff; font-size: 24px; font-weight: 700; }
+.brand span { color: var(--accent); }
+.brand:hover { text-decoration: none; }
+.nav-links { display: flex; align-items: center; gap: 1.2rem; }
+.nav-links > a { color: #fff; font-weight: 600; }
+.nav-links > a:hover { color: #fff; text-decoration: none; }
 .btn-nav {
     background: var(--accent);
     color: var(--dark) !important;
-    font-weight: 600;
-    padding: 0.4rem 1rem;
+    font-weight: 700;
+    padding: 8px 20px;
     border-radius: 6px;
 }
-
-.btn-nav:hover {
-    text-decoration: none !important;
-    background: #5fcca0;
-}
+.btn-nav:hover { text-decoration: none !important; background: #5fcca0; }
 
 /* ---------- Layout ---------- */
-.container {
-    width: 100%;
-    max-width: 1000px;
-    margin: 2rem auto;
-    padding: 0 1rem;
-    flex: 1;
-}
+.container { width: 100%; max-width: 1080px; margin: 1.5rem auto 2rem; padding: 0 1.25rem; flex: 1; }
+.footer { margin-top: auto; text-align: center; padding: 2rem 1.2rem; background: #fff; color: var(--muted); font-size: 0.85rem; }
 
-/* Footer */
-.footer {
-    margin-top: auto;
-    text-align: center;
-    padding: 1rem;
-    color: var(--muted);
-    font-size: 0.85rem;
-}
+/* Page hero (light band under the topbar) */
+.app .app-main { background: #fff; }
+.page-hero { background: var(--bg); padding: 22px 1.25rem; }
+.page-hero-inner { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.app-main .page-hero-inner { max-width: 1000px; }
+.page-hero h1 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.15; color: var(--ink); }
+.page-hero h1 em { font-style: normal; color: #1e6b49; }
+.page-hero p { margin: 4px 0 0; font-size: 17px; color: #5b6b64; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-actions .btn { padding: 15px 24px; font-size: 15px; font-weight: 700; }
 
 /* ---------- Messages ---------- */
-.messages {
-    max-width: 1000px;
-    width: 100%;
-    margin: 1rem auto 0;
-    padding: 0 1rem;
-}
-
+.messages { max-width: 1080px; width: 100%; margin: 1rem auto 0; padding: 0 1.25rem; }
 .message {
-    padding: 0.75rem 1rem;
-    border-radius: 6px;
+    padding: 0.8rem 1.1rem;
+    border-radius: var(--radius-sm);
     margin-bottom: 0.5rem;
-    border-left: 5px solid;
+    border: 1px solid;
+    font-weight: 500;
 }
-
-.message.success {
-    background: var(--light);
-    border-color: var(--primary);
-}
-
-.message.error {
-    background: #f8d7da;
-    border-color: #c0392b;
-}
-
-.message.info {
-    background: #dfeaf5;
-    border-color: #2e6da4;
-}
+.message.success { background: #e7f6ee; border-color: #a9dcc3; color: #0d3d28; }
+.message.error { background: #fdecea; border-color: #f2b8b2; color: #8a1f2b; }
+.message.info { background: #e8f1fa; border-color: #b5d1ea; color: #1d4f7a; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -198,39 +92,32 @@ a:hover {
     background: var(--primary);
     color: #fff;
     border: none;
-    padding: 0.6rem 1.2rem;
-    border-radius: 6px;
+    padding: 0.7rem 1.4rem;
+    border-radius: 12px;
     cursor: pointer;
-    font-size: 1rem;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background 0.15s, transform 0.15s;
 }
-
-.btn:hover {
-    background: #17553b;
-    text-decoration: none;
-}
-
-.btn-secondary {
-    background: var(--muted);
-}
-
-/* ---------- Responsive Design ---------- */
-@media (max-width: 640px) {
-    .navbar {
-        padding: 0 1rem;
-    }
-
-    .nav-links {
-        gap: 0.6rem;
-    }
-
-    .role-badge {
-        display: none;
-    }
-}
-
-.badge { display: inline-block; padding: 2px 10px; border-radius: 12px;
-         font-size: 0.78rem; font-weight: 700; }
-.badge-open { background: #fdebc8; color: #8a5a00; }
-.badge-returned { background: #d6eddf; color: #0d3d28; }
-.btn-danger { background: #c0392b; }
+.btn:hover { background: var(--primary-hover); text-decoration: none; transform: translateY(-1px); }
+.btn-secondary { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-secondary:hover { background: var(--light); }
+.btn-outline { background: #fff; color: #1e6b49; border: 1.5px solid #1e6b49; }
+.btn-outline:hover { background: var(--light); }
+.btn-danger { background: var(--danger); color: #fff; }
 .btn-danger:hover { background: #962d22; }
+
+/* ---------- Badges ---------- */
+.badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge-open, .badge-pending { background: #fdebc8; color: #8a5a00; }
+.badge-returned, .badge-completed { background: #d6eddf; color: #0d3d28; }
+.badge-lost, .badge-rejected { background: #f8d7da; color: #962d22; }
+.badge-found, .badge-verified { background: #dfeaf5; color: #1f4e80; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+    .navbar { padding: 0 1rem; }
+    .nav-links { gap: 0.6rem; }
+    .page-hero h1 { font-size: 24px; }
+}

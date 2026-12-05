@@ -1,20 +1,32 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Admin Dashboard | LupadFinds{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=3">
 <link rel="stylesheet" href="{% static 'css/notifications.css' %}">{% endblock %}
 
+{% block hero %}
+<div class="page-hero"><div class="page-hero-inner">
+  <div>
+    <h1>Admin <em>Dashboard</em></h1>
+    <p>Lost-and-found office overview.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn" href="{% url 'claim_review_queue' %}">Review claims{% if pending_review %} ({{ pending_review }}){% endif %}</a>
+    <a class="btn btn-outline" href="{% url 'summary_report' %}">Summary reports</a>
+  </div>
+</div></div>
+{% endblock %}
+
 {% block content %}
-<div class="welcome-banner">
-  <h2>Admin Dashboard</h2>
-  <p>Lost-and-found office overview &middot; {{ user.email }}</p>
-</div>
+{% include "dashboard/_admin_actions.html" %}
 
 <div class="card-grid">
   <div class="stat-card"><span class="stat-value">{{ total_lost }}</span><span class="stat-label">Lost reports</span></div>
   <div class="stat-card"><span class="stat-value">{{ total_found }}</span><span class="stat-label">Found reports</span></div>
   <div class="stat-card"><span class="stat-value">{{ open_lost }}</span><span class="stat-label">Lost still open</span></div>
   <div class="stat-card"><span class="stat-value">{{ total_returned }}</span><span class="stat-label">Items returned</span></div>
+</div>
+<div class="card-grid">
   <div class="stat-card"><span class="stat-value">{{ total_users }}</span><span class="stat-label">Total users</span></div>
   <div class="stat-card"><span class="stat-value">{{ student_count }} / {{ staff_count }}</span><span class="stat-label">Students / Staff</span></div>
   <div class="stat-card"><span class="stat-value">{{ pending_review }}</span><span class="stat-label">Claims awaiting review</span></div>
@@ -40,15 +52,7 @@
   {% else %}
     <p>No reports yet.</p>
   {% endif %}
-  <a class="btn" href="{% url 'lost_list' %}">All lost reports</a>
-  <a class="btn" href="{% url 'found_list' %}">All found reports</a>
-  <a class="btn" href="{% url 'claim_review_queue' %}">Review claims{% if pending_review %} ({{ pending_review }}){% endif %}</a>
-  <a class="btn btn-secondary" href="{% url 'claim_list' %}">All claims</a>
-  <a class="btn btn-secondary" href="{% url 'manage_users' %}">Manage users</a>
-  <a class="btn btn-secondary" href="{% url 'manage_catalog' %}">Manage catalog</a>
-  <a class="btn" href="{% url 'summary_report' %}">Summary reports</a>
-  <a class="btn" href="{% url 'item_search' %}">Search all items</a>
 </div>
-<br>
+
 {% include "dashboard/_notifications.html" %}
 {% endblock %}
