@@ -57,15 +57,11 @@
 }
 
 .side-logo {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: var(--dark);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 1.3rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: block;
+    flex-shrink: 0;
 }
 
 .side-brand-name {
