@@ -5,11 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}LupadFinds{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/lupadfinds-logo.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=13">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v=5">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -33,7 +34,10 @@
     </header>
 {% else %}
   <header class="navbar">
-    <a class="brand" href="{% url 'landing' %}">Lupad<span>Finds</span></a>
+    <a class="brand" href="{% url 'landing' %}">
+      <img class="brand-logo" src="{% static 'img/lupadfinds-logo.svg' %}" alt="" width="36" height="36">
+      <span class="brand-text">Lupad<span>Finds</span></span>
+    </a>
     <nav class="nav-links">
       <a href="{% url 'login' %}">Log in</a>
       <a class="btn-nav" href="{% url 'signup' %}">Sign up</a>
