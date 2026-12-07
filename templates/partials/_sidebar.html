@@ -1,13 +1,13 @@
+{% load static %}
 {% with url_name=request.resolver_match.url_name %}
 <aside class="sidebar" id="sidebar">
   <a class="side-brand" href="{% url 'dashboard' %}">
-    <span class="side-logo">L</span>
+    <img class="side-logo" src="{% static 'img/lupadfinds-logo.svg' %}" alt="LupadFinds logo" width="44" height="44">
     <span>
       <span class="side-brand-name">Lupad<span>Finds</span></span>
       <span class="side-brand-sub">Campus lost &amp; found</span>
     </span>
   </a>
-
   <div class="side-label">{{ user.get_role_display|upper }} WORKSPACE</div>
 
   <nav class="side-nav">
